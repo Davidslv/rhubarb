@@ -43,3 +43,6 @@ Thumbs.db
 
 # RSpec
 .rspec_status
+
+# Python Celery source (reference only)
+/celery/
