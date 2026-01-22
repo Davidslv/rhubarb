@@ -49,6 +49,8 @@ require_relative "rhubarb/bootsteps/blueprint"
 # Concurrency
 require_relative "rhubarb/concurrency/base"
 require_relative "rhubarb/concurrency/solo"
+require_relative "rhubarb/concurrency/thread_pool"
+require_relative "rhubarb/concurrency/prefork"
 
 # Worker
 require_relative "rhubarb/worker/state"
