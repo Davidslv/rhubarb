@@ -12,36 +12,45 @@ module Rhubarb
     #   result.ready?  # => true
     #
     class AsyncResult
-      # Task states
+      # Task states (as symbols for internal use)
       PENDING = :pending
+      RECEIVED = :received
       STARTED = :started
       SUCCESS = :success
       FAILURE = :failure
       RETRY = :retry
       REVOKED = :revoked
+      REJECTED = :rejected
 
-      READY_STATES = [SUCCESS, FAILURE, REVOKED].freeze
-      UNREADY_STATES = [PENDING, STARTED, RETRY].freeze
+      READY_STATES = [SUCCESS, FAILURE, REVOKED, REJECTED].freeze
+      UNREADY_STATES = [PENDING, RECEIVED, STARTED, RETRY].freeze
       PROPAGATE_STATES = [FAILURE, REVOKED].freeze
 
-      attr_reader :task_id, :app, :parent, :backend
+      attr_reader :task_id, :app, :parent
 
       def initialize(task_id, app: nil, backend: nil, parent: nil)
         @task_id = task_id
         @app = app || Rhubarb.app
-        @backend = backend
+        @backend = backend || @app.backend
         @parent = parent
-        @result_cache = nil
-        @state_cache = nil
+        @cache = nil
       end
 
       alias id task_id
+
+      # Get the backend.
+      #
+      # @return [Backends::Base]
+      def backend
+        @backend ||= @app.backend
+      end
 
       # Get the task state.
       #
       # @return [Symbol] the current state
       def state
-        @state_cache || fetch_state
+        meta = get_meta
+        normalize_state(meta["status"])
       end
 
       alias status state
@@ -76,25 +85,27 @@ module Rhubarb
       # @raise [ResultTimeoutError] if timeout is exceeded
       # @raise [Exception] if the task failed and propagate is true
       def get(timeout: nil, propagate: true, interval: 0.5)
-        wait(timeout: timeout, interval: interval)
+        result = backend.wait_for_result(
+          @task_id,
+          timeout: timeout,
+          interval: interval,
+          propagate: propagate
+        )
 
-        if failed? && propagate
-          raise @result_cache if @result_cache.is_a?(Exception)
-        end
+        # Cache the result
+        @cache = { "status" => "SUCCESS", "result" => result }
 
-        @result_cache
+        result
       end
 
       alias result get
 
-      # Wait for the task to complete.
+      # Wait for the task to complete without returning result.
       #
       # @param timeout [Float, nil] maximum time to wait
       # @param interval [Float] polling interval
       # @return [self]
       def wait(timeout: nil, interval: 0.5)
-        return self if ready?
-
         deadline = timeout ? Time.now + timeout : nil
 
         loop do
@@ -112,16 +123,30 @@ module Rhubarb
       #
       # @return [Hash]
       def info
+        meta = get_meta
         {
           task_id: @task_id,
-          state: state,
-          result: @result_cache
+          status: meta["status"],
+          result: meta["result"],
+          date_done: meta["date_done"],
+          traceback: meta["traceback"]
         }
+      end
+
+      # Get children results (for chained tasks).
+      #
+      # @return [Array<AsyncResult>]
+      def children
+        meta = get_meta
+        (meta["children"] || []).map do |child_id|
+          self.class.new(child_id, app: @app)
+        end
       end
 
       # Forget this result (remove from backend).
       def forget
-        # TODO: Implement backend forget
+        backend.forget(@task_id)
+        @cache = nil
       end
 
       # Revoke this task.
@@ -129,7 +154,50 @@ module Rhubarb
       # @param terminate [Boolean] whether to terminate if running
       # @param signal [String] signal to send if terminating
       def revoke(terminate: false, signal: "TERM")
-        # TODO: Implement task revocation
+        # TODO: Implement task revocation via control command
+        # For now, just mark as revoked in backend
+        backend.mark_as_revoked(@task_id, reason: "revoked")
+      end
+
+      # Collect results from this task and its children.
+      #
+      # @param intermediate [Boolean] include intermediate results
+      # @param callback [Proc, nil] callback for each result
+      # @return [Array] results
+      def collect(intermediate: false, &callback)
+        results = []
+
+        results << get unless intermediate
+
+        children.each do |child|
+          child_results = child.collect(intermediate: intermediate, &callback)
+          results.concat(child_results)
+        end
+
+        callback&.call(results)
+        results
+      end
+
+      # Iterate over results as they become ready.
+      #
+      # @param timeout [Float, nil] max time per result
+      # @param interval [Float] polling interval
+      # @yield [result] each result
+      def iterate(timeout: nil, interval: 0.5)
+        return enum_for(:iterate, timeout: timeout, interval: interval) unless block_given?
+
+        pending = [self] + children
+
+        until pending.empty?
+          pending.each do |result|
+            if result.ready?
+              yield result.get(propagate: false)
+              pending.delete(result)
+            end
+          end
+
+          sleep(interval) unless pending.empty?
+        end
       end
 
       def to_s
@@ -138,11 +206,29 @@ module Rhubarb
 
       alias inspect to_s
 
+      # Equality based on task_id.
+      def ==(other)
+        other.is_a?(self.class) && other.task_id == @task_id
+      end
+
+      alias eql? ==
+
+      def hash
+        @task_id.hash
+      end
+
       private
 
-      def fetch_state
-        # TODO: Implement actual backend state fetching
-        @state_cache || PENDING
+      def get_meta
+        return @cache if @cache && READY_STATES.include?(normalize_state(@cache["status"]))
+
+        @cache = backend.get_task_meta(@task_id)
+      end
+
+      def normalize_state(state)
+        return PENDING if state.nil?
+
+        state.to_s.downcase.to_sym
       end
     end
   end
