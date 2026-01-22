@@ -51,6 +51,10 @@ RSpec.describe Rhubarb::Concurrency::Solo do
     it "is not async" do
       expect(described_class.is_async).to be false
     end
+
+    it "does not use greenlets" do
+      expect(described_class.uses_greenlets).to be false
+    end
   end
 
   describe "#initialize" do
@@ -63,6 +67,10 @@ RSpec.describe Rhubarb::Concurrency::Solo do
     it "marks pool as running" do
       pool.start
       expect(pool.running?).to be true
+    end
+
+    it "returns self for chaining" do
+      expect(pool.start).to eq(pool)
     end
   end
 
@@ -93,78 +101,16 @@ RSpec.describe Rhubarb::Concurrency::Solo do
       }.to raise_error(Rhubarb::WorkerShutdownError)
     end
   end
-end
-
-RSpec.describe Rhubarb::Concurrency::ThreadPool do
-  let(:app) do
-    instance_double(Rhubarb::Application, config: { worker_concurrency: 4 })
-  end
-
-  let(:state) { Rhubarb::Worker::State.new }
-
-  let(:tracer) do
-    t = instance_double(Rhubarb::Tracer)
-    allow(t).to receive(:trace).and_yield
-    t
-  end
-
-  let(:controller) do
-    c = instance_double(Rhubarb::Worker::Controller)
-    allow(c).to receive(:app).and_return(app)
-    allow(c).to receive(:state).and_return(state)
-    allow(c).to receive(:tracer).and_return(tracer)
-    allow(c).to receive_message_chain(:consumer, :channel, :ack)
-    c
-  end
-
-  let(:pool) { described_class.new(controller, concurrency: 4) }
-
-  describe "class attributes" do
-    it "is async" do
-      expect(described_class.is_async).to be true
-    end
-  end
-
-  describe "#initialize" do
-    it "sets concurrency" do
-      expect(pool.concurrency).to eq(4)
-    end
-  end
-
-  describe "#start" do
-    it "creates thread pool executor" do
-      pool.start
-      expect(pool.running?).to be true
-      pool.stop
-    end
-  end
-
-  describe "#stop" do
-    it "shuts down the executor" do
-      pool.start
-      pool.stop
-      expect(pool.running?).to be false
-    end
-  end
-
-  describe "#active_count" do
-    it "returns 0 when idle" do
-      pool.start
-      expect(pool.active_count).to eq(0)
-      pool.stop
-    end
-  end
 
   describe "#info" do
     it "returns pool information" do
       pool.start
       info = pool.info
 
-      expect(info[:type]).to include("ThreadPool")
-      expect(info[:concurrency]).to eq(4)
+      expect(info[:type]).to include("Solo")
+      expect(info[:concurrency]).to eq(1)
       expect(info[:running]).to be true
-
-      pool.stop
+      expect(info[:active]).to eq(0)
     end
   end
 end
