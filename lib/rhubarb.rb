@@ -36,6 +36,7 @@ require_relative "rhubarb/canvas/signature"
 require_relative "rhubarb/canvas/chain"
 require_relative "rhubarb/canvas/group"
 require_relative "rhubarb/canvas/chord"
+require_relative "rhubarb/canvas/stamping"
 
 # Result
 require_relative "rhubarb/result/async_result"
