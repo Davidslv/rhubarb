@@ -59,6 +59,15 @@ require_relative "rhubarb/worker/request"
 require_relative "rhubarb/worker/consumer"
 require_relative "rhubarb/worker/controller"
 
+# Schedules
+require_relative "rhubarb/schedules/crontab"
+require_relative "rhubarb/schedules/interval"
+
+# Beat (periodic task scheduler)
+require_relative "rhubarb/beat/schedule_entry"
+require_relative "rhubarb/beat/scheduler"
+require_relative "rhubarb/beat/service"
+
 module Rhubarb
   class << self
     # Get or set the logger
@@ -110,6 +119,13 @@ module Rhubarb
     # @return [Worker::Controller]
     def worker(**options)
       Worker::Controller.new(app, **options)
+    end
+
+    # Create a beat service for periodic tasks
+    # @param options [Hash] beat options
+    # @return [Beat::BeatService]
+    def beat(**options)
+      Beat::BeatService.new(app: app, **options)
     end
   end
 end
