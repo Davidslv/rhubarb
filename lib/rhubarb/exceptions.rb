@@ -62,6 +62,37 @@ module Rhubarb
       @max_retries = max_retries
       super(message || "Task will be retried")
     end
+
+    # Alias for compatibility with tracer
+    alias original_exception exc
+  end
+
+  # Raised to reject a task (will not be retried)
+  class Reject < Error
+    attr_reader :reason, :requeue
+
+    def initialize(reason: nil, requeue: false)
+      @reason = reason
+      @requeue = requeue
+      super(reason || "Task rejected")
+    end
+  end
+
+  # Raised to ignore a task result (task completed but no result stored)
+  class Ignore < Error
+    def initialize(message = "Task result ignored")
+      super
+    end
+  end
+
+  # Raised when a task is unknown/not registered
+  class UnknownTaskError < Error
+    attr_reader :task_name
+
+    def initialize(task_name)
+      @task_name = task_name
+      super("Unknown task: #{task_name}")
+    end
   end
 
   # Raised when max retries have been exceeded

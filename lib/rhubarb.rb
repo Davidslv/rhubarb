@@ -8,6 +8,7 @@ require_relative "rhubarb/utils/proxy"
 require_relative "rhubarb/utils/threads"
 require_relative "rhubarb/utils/collections"
 require_relative "rhubarb/utils/serialization"
+require_relative "rhubarb/utils/graph"
 
 # Signals
 require_relative "rhubarb/signals/signal"
@@ -18,6 +19,7 @@ require_relative "rhubarb/app/configuration"
 require_relative "rhubarb/app/registry"
 require_relative "rhubarb/app/base"
 require_relative "rhubarb/app/amqp"
+require_relative "rhubarb/app/trace"
 
 # Backends
 require_relative "rhubarb/backends/base"
@@ -40,8 +42,26 @@ require_relative "rhubarb/result/async_result"
 require_relative "rhubarb/result/eager_result"
 require_relative "rhubarb/result/group_result"
 
+# Bootsteps
+require_relative "rhubarb/bootsteps/step"
+require_relative "rhubarb/bootsteps/blueprint"
+
+# Concurrency
+require_relative "rhubarb/concurrency/base"
+require_relative "rhubarb/concurrency/solo"
+
+# Worker
+require_relative "rhubarb/worker/state"
+require_relative "rhubarb/worker/request"
+require_relative "rhubarb/worker/consumer"
+require_relative "rhubarb/worker/controller"
+
 module Rhubarb
   class << self
+    # Get or set the logger
+    # @return [Logger, nil]
+    attr_accessor :logger
+
     # Returns the default application instance
     # @return [Rhubarb::Application]
     def app
@@ -80,6 +100,13 @@ module Rhubarb
     # @return [Canvas::Chain]
     def chain(*tasks)
       Canvas::Chain.new(tasks.flatten)
+    end
+
+    # Create a worker controller
+    # @param options [Hash] worker options
+    # @return [Worker::Controller]
+    def worker(**options)
+      Worker::Controller.new(app, **options)
     end
   end
 end
