@@ -17,6 +17,12 @@ require_relative "rhubarb/app/defaults"
 require_relative "rhubarb/app/configuration"
 require_relative "rhubarb/app/registry"
 require_relative "rhubarb/app/base"
+require_relative "rhubarb/app/amqp"
+
+# Backends
+require_relative "rhubarb/backends/base"
+require_relative "rhubarb/backends/redis"
+require_relative "rhubarb/backends/disabled"
 
 # Task
 require_relative "rhubarb/task/context"
@@ -32,6 +38,7 @@ require_relative "rhubarb/canvas/chord"
 # Result
 require_relative "rhubarb/result/async_result"
 require_relative "rhubarb/result/eager_result"
+require_relative "rhubarb/result/group_result"
 
 module Rhubarb
   class << self

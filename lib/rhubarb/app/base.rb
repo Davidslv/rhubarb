@@ -148,6 +148,26 @@ module Rhubarb
       config[:timezone]
     end
 
+    # Get the AMQP instance for this app.
+    #
+    # @return [AMQP]
+    def amqp
+      @amqp ||= AMQP.new(self)
+    end
+
+    # Get the result backend for this app.
+    #
+    # @return [Backends::Base]
+    def backend
+      @backend ||= create_backend
+    end
+
+    # Close all connections.
+    def close
+      @amqp&.close
+      @backend&.close
+    end
+
     # String representation.
     def to_s
       "#<Rhubarb::Application:#{main}>"
@@ -156,6 +176,21 @@ module Rhubarb
     alias inspect to_s
 
     private
+
+    def create_backend
+      url = config[:result_backend]
+      return Backends::Disabled.new(self) if url.nil? || url.empty?
+
+      case url
+      when /^redis/i
+        Backends::Redis.new(self, url: url)
+      when /^disabled/i, "disabled", false
+        Backends::Disabled.new(self)
+      else
+        # Try to load the backend by URL scheme
+        Backends::Redis.new(self, url: url)
+      end
+    end
 
     def normalize_task_name(name)
       name = name.to_s
@@ -336,9 +371,40 @@ module Rhubarb
     end
 
     def apply_remote(args:, kwargs:, **options)
-      # TODO: Implement actual remote task sending via broker
-      # For now, raise an error indicating broker is not configured
-      raise BrokerConnectionError, "Broker not configured. Set broker_url or use task_always_eager: true"
+      task_id = options[:task_id] || generate_task_id
+
+      # Merge task options with call options
+      publish_options = {
+        task_id: task_id,
+        retries: options[:retries] || 0,
+        eta: options[:eta],
+        expires: options[:expires],
+        time_limit: options[:time_limit] || @options[:time_limit],
+        soft_time_limit: options[:soft_time_limit] || @options[:soft_time_limit],
+        root_id: options[:root_id],
+        parent_id: options[:parent_id],
+        group_id: options[:group_id],
+        chord: options[:chord],
+        chain: options[:chain],
+        callbacks: options[:callbacks],
+        errbacks: options[:errbacks],
+        ignore_result: options[:ignore_result] || @options[:ignore_result],
+        reply_to: options[:reply_to],
+        exchange: options[:exchange],
+        routing_key: options[:routing_key],
+        priority: options[:priority],
+        headers: options[:headers]
+      }
+
+      # Publish via AMQP
+      @app.amqp.publish_task(@name, args: args, kwargs: kwargs, **publish_options)
+
+      # Return an AsyncResult
+      Result::AsyncResult.new(
+        task_id,
+        app: @app,
+        backend: @app.backend
+      )
     end
 
     def generate_task_id
