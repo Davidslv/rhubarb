@@ -329,5 +329,26 @@ module Rhubarb
         end
       end
     end
+
+    class << self
+      # Get or create the global worker state.
+      #
+      # @return [State]
+      def state
+        @state ||= State.new
+      end
+
+      # Set the global worker state.
+      #
+      # @param state [State]
+      def state=(state)
+        @state = state
+      end
+
+      # Reset the global state (mainly for testing).
+      def reset_state!
+        @state = nil
+      end
+    end
   end
 end

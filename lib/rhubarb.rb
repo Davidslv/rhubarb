@@ -9,6 +9,7 @@ require_relative "rhubarb/utils/threads"
 require_relative "rhubarb/utils/collections"
 require_relative "rhubarb/utils/serialization"
 require_relative "rhubarb/utils/graph"
+require_relative "rhubarb/utils/rate_limiter"
 
 # Signals
 require_relative "rhubarb/signals/signal"
@@ -29,6 +30,7 @@ require_relative "rhubarb/backends/disabled"
 # Task
 require_relative "rhubarb/task/context"
 require_relative "rhubarb/task/options"
+require_relative "rhubarb/task/retry"
 require_relative "rhubarb/task/base"
 
 # Canvas (workflow primitives)
@@ -57,6 +59,8 @@ require_relative "rhubarb/concurrency/prefork"
 require_relative "rhubarb/worker/state"
 require_relative "rhubarb/worker/request"
 require_relative "rhubarb/worker/consumer"
+require_relative "rhubarb/worker/revocation"
+require_relative "rhubarb/worker/control"
 require_relative "rhubarb/worker/controller"
 
 # Schedules
@@ -67,6 +71,9 @@ require_relative "rhubarb/schedules/interval"
 require_relative "rhubarb/beat/schedule_entry"
 require_relative "rhubarb/beat/scheduler"
 require_relative "rhubarb/beat/service"
+
+# Events
+require_relative "rhubarb/events/dispatcher"
 
 module Rhubarb
   class << self
@@ -126,6 +133,18 @@ module Rhubarb
     # @return [Beat::BeatService]
     def beat(**options)
       Beat::BeatService.new(app: app, **options)
+    end
+
+    # Get the control interface for managing workers
+    # @return [Worker::Control]
+    def control
+      Worker::Control.new(app: app)
+    end
+
+    # Get the event dispatcher
+    # @return [Events::Dispatcher]
+    def events
+      Events.dispatcher
     end
   end
 end
