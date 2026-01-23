@@ -1,6 +1,6 @@
 # Rhubarb vs Celery Performance Comparison
 
-**Date:** January 2024
+**Date:** January 2026
 **Test Environment:**
 - **Hardware:** Apple Silicon (M-series)
 - **Ruby:** 3.4.7

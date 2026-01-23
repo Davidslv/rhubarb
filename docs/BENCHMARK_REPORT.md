@@ -1,6 +1,6 @@
 # Rhubarb Performance Benchmark Report
 
-**Date:** January 2024
+**Date:** January 2026
 **Ruby Version:** 3.4.7
 **Platform:** macOS (darwin arm64)
 **Hardware:** Apple Silicon

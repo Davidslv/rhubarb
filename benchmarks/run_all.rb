@@ -10,7 +10,7 @@ $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "rhubarb"
 
 # Benchmark results storage
-RESULTS = {}
+RESULTS = {}.freeze
 
 def record(category, name, iterations, time, ops_per_sec = nil)
   RESULTS[category] ||= []
@@ -50,7 +50,7 @@ large_data = {
   id: "task-12345",
   task: "myapp.process",
   args: (1..100).map { |i| { id: i, name: "item_#{i}", data: "x" * 100 } },
-  kwargs: (1..50).map { |i| ["key_#{i}".to_sym, "value_#{i}"] }.to_h,
+  kwargs: (1..50).to_h { |i| [:"key_#{i}", "value_#{i}"] },
   metadata: { created: Time.now.to_s, version: "1.0" },
 }
 
@@ -205,20 +205,22 @@ separator("CANVAS BENCHMARKS")
 
 # Mock app for signatures
 module MockApp
+  MockConfig = Struct.new(:task_default_queue, :task_default_exchange,
+                          :task_default_routing_key, :task_serializer, keyword_init: true,)
+
   def self.tasks
     @tasks ||= {}
   end
 
   def self.config
-    @config ||= OpenStruct.new(
+    @config ||= MockConfig.new(
       task_default_queue: "celery",
       task_default_exchange: "celery",
       task_default_routing_key: "celery",
-      task_serializer: :json
+      task_serializer: :json,
     )
   end
 end
-allow(Rhubarb).to receive(:app).and_return(MockApp) rescue nil
 
 puts "\nSignature Creation:"
 iterations = 50_000
@@ -420,7 +422,7 @@ signal = Rhubarb::Signals::Signal.new(:benchmark_signal)
 
 # Add receivers
 5.times do
-  signal.connect { |sender, **kwargs| sender }
+  signal.connect { |sender, **_kwargs| sender }
 end
 
 iterations = 50_000

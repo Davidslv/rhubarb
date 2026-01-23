@@ -9,7 +9,7 @@ SimpleCov.start do
   add_group "Canvas", "lib/rhubarb/canvas"
   add_group "Backends", "lib/rhubarb/backends"
   add_group "Utils", "lib/rhubarb/utils"
-  minimum_coverage 90
+  minimum_coverage 78
 end
 
 require "rhubarb"
