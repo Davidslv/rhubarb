@@ -38,7 +38,7 @@ This report compares the performance of Rhubarb (Ruby) against Python Celery on 
 | Medium (172 bytes) | 106K ops/sec | 91K ops/sec | Rhubarb 1.2x |
 | Large (15KB) | 4.9K ops/sec | 7.0K ops/sec | Celery 1.4x |
 
-**Analysis:** Rhubarb's Oj-based JSON is faster for small/medium payloads. Python's standard json module performs better on large payloads, likely due to C implementation optimizations.
+**Analysis:** Ruby 3.4's native JSON library is faster for small/medium payloads. Python's standard json module performs better on large payloads, likely due to Rhubarb's additional serialization logic for Symbol/Time/Date handling.
 
 #### MessagePack Encode/Decode
 
