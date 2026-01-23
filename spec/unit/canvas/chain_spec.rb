@@ -3,10 +3,11 @@
 RSpec.describe Rhubarb::Canvas::Chain do
   let(:app) do
     instance_double(Rhubarb::Application).tap do |a|
-      allow(a).to receive(:tasks).and_return(tasks)
-      allow(a).to receive(:backend).and_return(backend)
+      allow(a).to receive_messages(tasks: tasks, backend: backend)
     end
   end
+  let(:sig1) { Rhubarb::Canvas::Signature.new("my_app.add", args: [2, 2], app: app) }
+  let(:sig2) { Rhubarb::Canvas::Signature.new("my_app.multiply", args: [10], app: app) }
 
   let(:backend) do
     instance_double(Rhubarb::Backends::Base).tap do |b|
@@ -35,16 +36,13 @@ RSpec.describe Rhubarb::Canvas::Chain do
   let(:tasks) do
     {
       "my_app.add" => add_task,
-      "my_app.multiply" => multiply_task
+      "my_app.multiply" => multiply_task,
     }
   end
 
   before do
     allow(Rhubarb).to receive(:app).and_return(app)
   end
-
-  let(:sig1) { Rhubarb::Canvas::Signature.new("my_app.add", args: [2, 2], app: app) }
-  let(:sig2) { Rhubarb::Canvas::Signature.new("my_app.multiply", args: [10], app: app) }
 
   describe "#initialize" do
     it "stores tasks" do
@@ -223,8 +221,8 @@ RSpec.describe Rhubarb::Canvas::Chain do
       hash = {
         chain: [
           { task: "my_app.add", args: [1, 2] },
-          { task: "my_app.multiply", args: [10] }
-        ]
+          { task: "my_app.multiply", args: [10] },
+        ],
       }
 
       chain = described_class.from_h(hash, app: app)

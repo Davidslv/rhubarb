@@ -15,9 +15,7 @@ RSpec.describe Rhubarb::Concurrency::ThreadPool do
 
   let(:controller) do
     c = instance_double(Rhubarb::Worker::Controller)
-    allow(c).to receive(:app).and_return(app)
-    allow(c).to receive(:state).and_return(state)
-    allow(c).to receive(:tracer).and_return(tracer)
+    allow(c).to receive_messages(app: app, state: state, tracer: tracer)
     allow(c).to receive_message_chain(:consumer, :channel, :ack)
     c
   end
@@ -32,12 +30,7 @@ RSpec.describe Rhubarb::Concurrency::ThreadPool do
 
   let(:request) do
     r = instance_double(Rhubarb::Worker::Request)
-    allow(r).to receive(:task_id).and_return("task-123")
-    allow(r).to receive(:task_name).and_return("my_app.add")
-    allow(r).to receive(:task).and_return(task)
-    allow(r).to receive(:args).and_return([1, 2])
-    allow(r).to receive(:kwargs).and_return({})
-    allow(r).to receive(:to_context).and_return(instance_double(Rhubarb::Task::Context))
+    allow(r).to receive_messages(task_id: "task-123", task_name: "my_app.add", task: task, args: [1, 2], kwargs: {}, to_context: instance_double(Rhubarb::Task::Context))
     r
   end
 
@@ -114,9 +107,9 @@ RSpec.describe Rhubarb::Concurrency::ThreadPool do
 
     it "raises error when pool is not running" do
       pool.stop
-      expect {
+      expect do
         pool.apply(request, delivery_info)
-      }.to raise_error(Rhubarb::WorkerShutdownError)
+      end.to raise_error(Rhubarb::WorkerShutdownError)
     end
 
     it "returns a Concurrent::Future" do

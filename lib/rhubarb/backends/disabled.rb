@@ -13,15 +13,15 @@ module Rhubarb
         # No-op
       end
 
-      def get_task_meta(task_id)
+      def get_task_meta(_task_id)
         { "status" => PENDING, "result" => nil }
       end
 
-      def get_state(task_id)
+      def get_state(_task_id)
         PENDING
       end
 
-      def get_result(task_id)
+      def get_result(_task_id)
         nil
       end
 
@@ -29,7 +29,7 @@ module Rhubarb
         # No-op
       end
 
-      def wait_for_result(task_id, timeout: nil, interval: 0.5, propagate: true)
+      def wait_for_result(_task_id, timeout: nil, interval: 0.5, propagate: true)
         raise BackendError, "No result backend configured. Set result_backend in configuration."
       end
 
@@ -37,7 +37,7 @@ module Rhubarb
         # No-op
       end
 
-      def restore_group(group_id)
+      def restore_group(_group_id)
         nil
       end
 
@@ -45,13 +45,13 @@ module Rhubarb
         # No-op
       end
 
-      def incr(group_id)
+      def incr(_group_id)
         raise BackendError, "No result backend configured. Chords require a result backend."
       end
 
       protected
 
-      def _get(key)
+      def _get(_key)
         nil
       end
 

@@ -336,7 +336,7 @@ module Rhubarb
           broadcast.revoke(
             task_id: task_id,
             terminate: options[:terminate],
-            signal: options[:signal]
+            signal: options[:signal],
           )
         when "enable_events"
           broadcast.enable_events
@@ -436,9 +436,7 @@ module Rhubarb
         end
 
         # Load config file if specified
-        if options[:config]
-          load_config(options[:config])
-        end
+        load_config(options[:config]) if options[:config]
 
         # Apply CLI options to config
         apply_cli_config
@@ -477,7 +475,7 @@ module Rhubarb
         config = case ext
                  when ".yml", ".yaml"
                    require "yaml"
-                   YAML.safe_load(File.read(path), symbolize_names: true)
+                   YAML.safe_load_file(path, symbolize_names: true)
                  when ".json"
                    require "json"
                    JSON.parse(File.read(path), symbolize_names: true)
@@ -509,9 +507,7 @@ module Rhubarb
       def build_worker_options
         opts = {}
 
-        if options[:concurrency]
-          opts[:concurrency] = options[:concurrency]
-        end
+        opts[:concurrency] = options[:concurrency] if options[:concurrency]
 
         opts[:pool] = case options[:pool]&.downcase
                       when "prefork", "processes" then :prefork
@@ -557,22 +553,22 @@ module Rhubarb
         end
 
         # Load from schedule file if specified
-        if options[:schedule] && File.exist?(options[:schedule])
-          ext = File.extname(options[:schedule])
-          schedule = case ext
-                     when ".yml", ".yaml"
-                       require "yaml"
-                       YAML.safe_load(File.read(options[:schedule]), symbolize_names: true)
-                     when ".json"
-                       require "json"
-                       JSON.parse(File.read(options[:schedule]), symbolize_names: true)
-                     end
-          service.load_schedule(schedule) if schedule
-        end
+        return unless options[:schedule] && File.exist?(options[:schedule])
+
+        ext = File.extname(options[:schedule])
+        schedule = case ext
+                   when ".yml", ".yaml"
+                     require "yaml"
+                     YAML.safe_load_file(options[:schedule], symbolize_names: true)
+                   when ".json"
+                     require "json"
+                     JSON.parse(File.read(options[:schedule]), symbolize_names: true)
+                   end
+        service.load_schedule(schedule) if schedule
       end
 
       def setup_worker_signals(controller)
-        %w[INT TERM].each do |signal|
+        ["INT", "TERM"].each do |signal|
           trap(signal) do
             Thread.new { controller.stop }
           end
@@ -582,7 +578,7 @@ module Rhubarb
       end
 
       def setup_beat_signals(service)
-        %w[INT TERM].each do |signal|
+        ["INT", "TERM"].each do |signal|
           trap(signal) do
             Thread.new { service.stop }
           end
@@ -619,14 +615,14 @@ module Rhubarb
           else
             data.each_with_index do |item, i|
               say "#{indent}[#{i}]"
-              format_data(item, indent + "  ")
+              format_data(item, "#{indent}  ")
             end
           end
         when Hash
           data.each do |key, value|
             if value.is_a?(Hash) || value.is_a?(Array)
               say "#{indent}#{key}:"
-              format_data(value, indent + "  ")
+              format_data(value, "#{indent}  ")
             else
               say "#{indent}#{key}: #{value}"
             end
@@ -648,7 +644,7 @@ module Rhubarb
           ╠═══════════════════════════════════════════════════════╣
           ║  Pool:        #{pool_type.to_s.ljust(40)}║
           ║  Concurrency: #{concurrency.to_s.ljust(40)}║
-          ║  Queues:      #{queues.join(', ').ljust(40)}║
+          ║  Queues:      #{queues.join(", ").ljust(40)}║
           ╚═══════════════════════════════════════════════════════╝
 
           [*] Ready. Press Ctrl+C to stop.

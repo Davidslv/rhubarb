@@ -127,7 +127,7 @@ RSpec.describe Rhubarb::Utils::LRUCache do
     it "yields block if key is missing" do
       cache = described_class.new(maxsize: 10)
 
-      expect(cache.fetch(:missing) { "computed" }).to eq("computed")
+      expect(cache.fetch(:missing, "computed")).to eq("computed")
     end
   end
 
@@ -213,7 +213,7 @@ RSpec.describe Rhubarb::Utils::Counter do
       counter[:b] = 10
       counter[:c] = 3
 
-      expect(counter.most_common.map(&:first)).to eq(%i[b a c])
+      expect(counter.most_common.map(&:first)).to eq([:b, :a, :c])
     end
 
     it "limits results with n parameter" do

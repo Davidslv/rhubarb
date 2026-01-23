@@ -34,7 +34,7 @@ module Rhubarb
       max_retries: 3,
       interval_start: 0,
       interval_step: 0.2,
-      interval_max: 0.2
+      interval_max: 0.2,
     }.freeze
     TASK_DEFAULT_QUEUE = "celery"
     TASK_DEFAULT_EXCHANGE = "celery"
@@ -84,7 +84,7 @@ module Rhubarb
     EVENT_SERIALIZER = :json
 
     # Accept settings
-    ACCEPT_CONTENT = %w[json msgpack].freeze
+    ACCEPT_CONTENT = ["json", "msgpack"].freeze
 
     # Security settings (for signed messages)
     SECURITY_KEY = nil
@@ -194,7 +194,7 @@ module Rhubarb
 
       # Timezone
       timezone: TIMEZONE,
-      enable_utc: ENABLE_UTC
+      enable_utc: ENABLE_UTC,
     }.freeze
   end
 end

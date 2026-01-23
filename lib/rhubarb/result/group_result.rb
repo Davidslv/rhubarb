@@ -86,9 +86,7 @@ module Rhubarb
         deadline = timeout ? Time.now + timeout : nil
 
         until ready?
-          if deadline && Time.now > deadline
-            raise ResultTimeoutError.new(@group_id, timeout)
-          end
+          raise ResultTimeoutError.new(@group_id, timeout) if deadline && Time.now > deadline
 
           sleep(interval)
         end
@@ -153,9 +151,7 @@ module Rhubarb
             remaining.delete(result)
           end
 
-          if deadline && Time.now > deadline
-            raise ResultTimeoutError.new(@group_id, timeout)
-          end
+          raise ResultTimeoutError.new(@group_id, timeout) if deadline && Time.now > deadline
 
           sleep(interval) unless remaining.empty?
         end
@@ -190,18 +186,14 @@ module Rhubarb
                 meta = results_hash[id]
                 result = meta["result"]
 
-                if propagate && meta["status"]&.upcase == "FAILURE"
-                  raise backend.send(:exception_to_ruby, result)
-                end
+                raise backend.send(:exception_to_ruby, result) if propagate && meta["status"]&.upcase == "FAILURE"
 
                 result
               end
             end
           end
 
-          if deadline && Time.now > deadline
-            raise ResultTimeoutError.new(@group_id, timeout)
-          end
+          raise ResultTimeoutError.new(@group_id, timeout) if deadline && Time.now > deadline
 
           sleep(interval)
         end
@@ -235,7 +227,7 @@ module Rhubarb
       def to_h
         {
           "id" => @group_id,
-          "result" => @results.map(&:task_id)
+          "result" => @results.map(&:task_id),
         }
       end
 

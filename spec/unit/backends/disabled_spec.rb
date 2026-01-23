@@ -8,8 +8,8 @@ RSpec.describe Rhubarb::Backends::Disabled do
         result_backend: nil,
         result_serializer: :json,
         result_expires: 3600,
-        result_extended: false
-      }
+        result_extended: false,
+      },
     )
   end
 
@@ -63,9 +63,9 @@ RSpec.describe Rhubarb::Backends::Disabled do
 
   describe "#wait_for_result" do
     it "raises BackendError since results cannot be stored" do
-      expect {
+      expect do
         backend.wait_for_result("task-id")
-      }.to raise_error(Rhubarb::BackendError, /No result backend configured/)
+      end.to raise_error(Rhubarb::BackendError, /No result backend configured/)
     end
   end
 
@@ -89,9 +89,9 @@ RSpec.describe Rhubarb::Backends::Disabled do
 
   describe "#incr" do
     it "raises BackendError since chords require a backend" do
-      expect {
+      expect do
         backend.incr("group-id")
-      }.to raise_error(Rhubarb::BackendError, /Chords require a result backend/)
+      end.to raise_error(Rhubarb::BackendError, /Chords require a result backend/)
     end
   end
 end

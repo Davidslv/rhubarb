@@ -95,7 +95,7 @@ module Rhubarb
         expires = result_expires
 
         with_connection do |redis|
-          if expires && expires > 0
+          if expires&.positive?
             redis.setex(key, expires.to_i, value)
           else
             redis.set(key, value)

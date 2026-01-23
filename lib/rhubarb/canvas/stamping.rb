@@ -22,24 +22,24 @@ module Rhubarb
     #
     module Stamping
       # Default stamps that are always propagated.
-      DEFAULT_STAMPS = %i[
-        correlation_id
-        parent_id
-        root_id
-        group_id
-        chord_id
-        trace_id
-        span_id
+      DEFAULT_STAMPS = [
+        :correlation_id,
+        :parent_id,
+        :root_id,
+        :group_id,
+        :chord_id,
+        :trace_id,
+        :span_id,
       ].freeze
 
       # Headers that should not be propagated.
-      EXCLUDED_HEADERS = %i[
-        task_id
-        id
-        eta
-        countdown
-        expires
-        retries
+      EXCLUDED_HEADERS = [
+        :task_id,
+        :id,
+        :eta,
+        :countdown,
+        :expires,
+        :retries,
       ].freeze
 
       # Extend a signature with stamping capabilities.
@@ -194,7 +194,7 @@ module Rhubarb
 
       # Trace context visitor for distributed tracing.
       class TraceContextVisitor < StampVisitor
-        def visit(signature, stamps)
+        def visit(_signature, stamps)
           # Propagate trace context if present in current request
           current = Thread.current[:rhubarb_current_task]
           return unless current

@@ -12,7 +12,7 @@ RSpec.describe Rhubarb::Worker::Request do
       args: [1, 2],
       kwargs: { x: 10 },
       retries: 0,
-      app: app
+      app: app,
     )
   end
 
@@ -53,7 +53,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         expires: Time.now - 1,
-        app: app
+        app: app,
       )
       expect(r.expired?).to be true
     end
@@ -63,7 +63,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         expires: Time.now + 3600,
-        app: app
+        app: app,
       )
       expect(r.expired?).to be false
     end
@@ -79,7 +79,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         eta: Time.now + 3600,
-        app: app
+        app: app,
       )
       expect(r.scheduled?).to be true
     end
@@ -89,7 +89,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         eta: Time.now - 1,
-        app: app
+        app: app,
       )
       expect(r.scheduled?).to be false
     end
@@ -105,7 +105,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         eta: Time.now + 10,
-        app: app
+        app: app,
       )
       expect(r.eta_seconds).to be_within(1).of(10)
     end
@@ -115,7 +115,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         eta: Time.now - 10,
-        app: app
+        app: app,
       )
       expect(r.eta_seconds).to eq(0)
     end
@@ -155,7 +155,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         timelimit: [30, 60],
-        app: app
+        app: app,
       )
       expect(r.soft_time_limit).to eq(30)
     end
@@ -171,7 +171,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         timelimit: [30, 60],
-        app: app
+        app: app,
       )
       expect(r.hard_time_limit).to eq(60)
     end
@@ -187,7 +187,7 @@ RSpec.describe Rhubarb::Worker::Request do
         task_id: "t",
         task_name: "t",
         headers: { "correlation_id" => "corr-456" },
-        app: app
+        app: app,
       )
       expect(r.correlation_id).to eq("corr-456")
     end
@@ -214,7 +214,7 @@ RSpec.describe Rhubarb::Worker::Request do
         expires: nil,
         root_id: "root-123",
         parent_id: "parent-123",
-        headers: {}
+        headers: {},
       }
     end
 
@@ -243,7 +243,7 @@ RSpec.describe Rhubarb::Worker::Request do
       other = described_class.new(
         task_id: "task-123",
         task_name: "other_task",
-        app: app
+        app: app,
       )
       expect(request == other).to be true
     end
@@ -252,7 +252,7 @@ RSpec.describe Rhubarb::Worker::Request do
       other = described_class.new(
         task_id: "task-456",
         task_name: "my_app.add",
-        app: app
+        app: app,
       )
       expect(request == other).to be false
     end
@@ -263,7 +263,7 @@ RSpec.describe Rhubarb::Worker::Request do
       other = described_class.new(
         task_id: "task-123",
         task_name: "other",
-        app: app
+        app: app,
       )
       expect(request.hash).to eq(other.hash)
     end

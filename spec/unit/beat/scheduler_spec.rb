@@ -5,8 +5,7 @@ require "tempfile"
 RSpec.describe Rhubarb::Beat::Scheduler do
   let(:app) do
     instance_double(Rhubarb::Application).tap do |a|
-      allow(a).to receive(:tasks).and_return(tasks)
-      allow(a).to receive(:backend).and_return(backend)
+      allow(a).to receive_messages(tasks: tasks, backend: backend)
     end
   end
 
@@ -29,8 +28,7 @@ RSpec.describe Rhubarb::Beat::Scheduler do
   end
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
   end
 
   describe "#initialize" do
@@ -204,12 +202,12 @@ RSpec.describe Rhubarb::Beat::Scheduler do
         "check-inventory" => {
           task: "inventory.check",
           schedule: { type: "interval", every: 30, unit: "minutes" },
-          args: [1, 2]
+          args: [1, 2],
         },
         "daily-report" => {
           task: "reports.daily",
-          schedule: { type: "crontab", minute: "0", hour: "9" }
-        }
+          schedule: { type: "crontab", minute: "0", hour: "9" },
+        },
       }
 
       scheduler.load_schedule(config)
@@ -270,7 +268,7 @@ RSpec.describe Rhubarb::Beat::Scheduler do
       scheduler.add("task2", task: "my_app.task", schedule: 60)
 
       names = []
-      scheduler.each { |name, _entry| names << name }
+      scheduler.each { |name, _| names << name }
 
       expect(names).to contain_exactly("task1", "task2")
     end

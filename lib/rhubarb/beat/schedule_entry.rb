@@ -123,7 +123,7 @@ module Rhubarb
           args: @args,
           kwargs: @kwargs,
           app: app,
-          **@options
+          **@options,
         )
       end
 
@@ -149,7 +149,7 @@ module Rhubarb
           options: @options,
           enabled: @enabled,
           last_run_at: @last_run_at&.iso8601,
-          total_run_count: @total_run_count
+          total_run_count: @total_run_count,
         }
       end
 
@@ -171,7 +171,7 @@ module Rhubarb
           kwargs: (hash[:kwargs] || {}).transform_keys(&:to_sym),
           options: (hash[:options] || {}).transform_keys(&:to_sym),
           enabled: hash.fetch(:enabled, true),
-          last_run_at: last_run_at
+          last_run_at: last_run_at,
         )
         entry.instance_variable_set(:@total_run_count, hash[:total_run_count] || 0)
         entry

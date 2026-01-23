@@ -182,7 +182,7 @@ module Rhubarb
           errbacks: @errbacks,
           timelimit: @timelimit,
           hostname: @hostname,
-          delivery_info: @delivery_info
+          delivery_info: @delivery_info,
         )
       end
 
@@ -211,7 +211,7 @@ module Rhubarb
           timelimit: message_data[:timelimit],
           delivery_info: delivery_info,
           headers: message_data[:headers],
-          app: app
+          app: app,
         )
       end
 
@@ -230,7 +230,7 @@ module Rhubarb
           root_id: @root_id,
           parent_id: @parent_id,
           group_id: @group_id,
-          hostname: @hostname
+          hostname: @hostname,
         }
       end
 

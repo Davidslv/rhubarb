@@ -151,7 +151,10 @@ RSpec.describe Rhubarb::Utils::LocalValue do
 
     it "calls factory for default" do
       call_count = 0
-      local = described_class.new { call_count += 1; "computed" }
+      local = described_class.new do
+        call_count += 1
+        "computed"
+      end
 
       expect(local.value).to eq("computed")
       expect(local.value).to eq("computed")

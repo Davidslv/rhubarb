@@ -35,11 +35,11 @@ RSpec.configure do |config|
   config.order = :random
   Kernel.srand config.seed
 
-  config.before(:each) do
+  config.before do
     Rhubarb.reset! if Rhubarb.respond_to?(:reset!)
   end
 
-  config.after(:each) do
+  config.after do
     Timecop.return
   end
 end

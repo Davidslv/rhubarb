@@ -213,9 +213,7 @@ module Rhubarb
       private
 
       def evict_oldest
-        while @data.size > @maxsize
-          @data.shift
-        end
+        @data.shift while @data.size > @maxsize
       end
     end
 

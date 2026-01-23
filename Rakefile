@@ -7,7 +7,7 @@ require "rubocop/rake_task"
 RSpec::Core::RakeTask.new(:spec)
 RuboCop::RakeTask.new
 
-task default: %i[spec rubocop]
+task default: [:spec, :rubocop]
 
 namespace :spec do
   RSpec::Core::RakeTask.new(:unit) do |t|

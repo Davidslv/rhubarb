@@ -9,8 +9,8 @@ RSpec.describe Rhubarb::Backends::Redis do
         result_serializer: :json,
         result_expires: 3600,
         result_extended: false,
-        result_backend_transport_options: { pool_size: 5, timeout: 3 }
-      }
+        result_backend_transport_options: { pool_size: 5, timeout: 3 },
+      },
     )
   end
 
@@ -148,8 +148,8 @@ RSpec.describe Rhubarb::Backends::Redis do
               result_serializer: :json,
               result_expires: 0,
               result_extended: false,
-              result_backend_transport_options: nil
-            }
+              result_backend_transport_options: nil,
+            },
           )
         end
 

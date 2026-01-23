@@ -19,7 +19,7 @@ module Rhubarb
 
         def initialize(cycle)
           @cycle = cycle
-          super("Cyclic dependency detected: #{cycle.join(' -> ')}")
+          super("Cyclic dependency detected: #{cycle.join(" -> ")}")
         end
       end
 
@@ -178,11 +178,11 @@ module Rhubarb
         lines = ["DependencyGraph(#{size} nodes):"]
         topsort.each do |node|
           deps = @edges[node]
-          if deps.empty?
-            lines << "  #{node}"
-          else
-            lines << "  #{node} -> #{deps.to_a.join(', ')}"
-          end
+          lines << if deps.empty?
+                     "  #{node}"
+                   else
+                     "  #{node} -> #{deps.to_a.join(", ")}"
+                   end
         end
         lines.join("\n")
       rescue CyclicDependencyError
@@ -200,7 +200,7 @@ module Rhubarb
         if temp_mark[node]
           # Build cycle path for error message
           cycle = find_cycle(node)
-          raise CyclicDependencyError.new(cycle)
+          raise CyclicDependencyError, cycle
         end
 
         temp_mark[node] = true

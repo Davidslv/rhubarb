@@ -11,8 +11,8 @@ RSpec.describe Rhubarb::Result::GroupResult do
 
       def delete_group(group_id); end
       def save_group(group_id, result); end
-      def restore_group(group_id); nil; end
-      def get_many(task_ids); {}; end
+      def restore_group(_group_id) = nil
+      def get_many(_task_ids) = {}
     end
   end
 
@@ -24,10 +24,7 @@ RSpec.describe Rhubarb::Result::GroupResult do
 
   let(:result1) do
     r = instance_double(Rhubarb::Result::AsyncResult, task_id: "task-1")
-    allow(r).to receive(:ready?).and_return(false)
-    allow(r).to receive(:successful?).and_return(false)
-    allow(r).to receive(:failed?).and_return(false)
-    allow(r).to receive(:get).and_return(10)
+    allow(r).to receive_messages(ready?: false, successful?: false, failed?: false, get: 10)
     allow(r).to receive(:forget)
     allow(r).to receive(:revoke)
     r
@@ -35,10 +32,7 @@ RSpec.describe Rhubarb::Result::GroupResult do
 
   let(:result2) do
     r = instance_double(Rhubarb::Result::AsyncResult, task_id: "task-2")
-    allow(r).to receive(:ready?).and_return(false)
-    allow(r).to receive(:successful?).and_return(false)
-    allow(r).to receive(:failed?).and_return(false)
-    allow(r).to receive(:get).and_return(20)
+    allow(r).to receive_messages(ready?: false, successful?: false, failed?: false, get: 20)
     allow(r).to receive(:forget)
     allow(r).to receive(:revoke)
     r
@@ -168,7 +162,7 @@ RSpec.describe Rhubarb::Result::GroupResult do
 
       # Simulate progress with each poll
       original_sleep = Kernel.method(:sleep)
-      allow_any_instance_of(Object).to receive(:sleep) do |_, interval|
+      allow_any_instance_of(Object).to receive(:sleep) do |_, _interval|
         call_count += 1
         original_sleep.call(0.001) # Speed up test
       end
@@ -180,9 +174,9 @@ RSpec.describe Rhubarb::Result::GroupResult do
     it "raises ResultTimeoutError if timeout exceeded" do
       allow(result1).to receive(:ready?).and_return(false)
 
-      expect {
+      expect do
         group_result.wait(timeout: 0.1, interval: 0.05)
-      }.to raise_error(Rhubarb::ResultTimeoutError)
+      end.to raise_error(Rhubarb::ResultTimeoutError)
     end
   end
 
@@ -192,8 +186,7 @@ RSpec.describe Rhubarb::Result::GroupResult do
     end
 
     it "iterates over results" do
-      collected = []
-      group_result.each { |r| collected << r }
+      collected = group_result.map { |r| r }
       expect(collected).to eq(results)
     end
   end
@@ -264,7 +257,7 @@ RSpec.describe Rhubarb::Result::GroupResult do
   end
 
   describe "#join_native" do
-    # Note: Native join with Redis backend is tested in integration tests.
+    # NOTE: Native join with Redis backend is tested in integration tests.
     # Here we test the fallback behavior when backend doesn't support native join.
 
     context "when backend does not support native join" do
@@ -281,9 +274,9 @@ RSpec.describe Rhubarb::Result::GroupResult do
   describe "#save" do
     it "saves group to backend" do
       expect(mock_backend).to receive(:save_group).with("group-123", {
-        "id" => "group-123",
-        "result" => ["task-1", "task-2"]
-      })
+                                                          "id" => "group-123",
+                                                          "result" => ["task-1", "task-2"],
+                                                        })
 
       group_result.save
     end
@@ -292,9 +285,9 @@ RSpec.describe Rhubarb::Result::GroupResult do
   describe ".restore" do
     it "restores group from backend" do
       allow(mock_backend).to receive(:restore_group).with("group-123").and_return({
-        "id" => "group-123",
-        "result" => ["task-1", "task-2"]
-      })
+                                                                                    "id" => "group-123",
+                                                                                    "result" => ["task-1", "task-2"],
+                                                                                  })
 
       # Need to stub Rhubarb.app for the default case
       allow(Rhubarb).to receive(:app).and_return(app)

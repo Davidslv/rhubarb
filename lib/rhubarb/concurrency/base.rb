@@ -99,7 +99,7 @@ module Rhubarb
           type: self.class.name,
           concurrency: @concurrency,
           running: @running,
-          active: active_count
+          active: active_count,
         }
       end
 

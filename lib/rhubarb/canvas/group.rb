@@ -76,18 +76,18 @@ module Rhubarb
       #
       # @param callback [Signature] the callback task
       # @return [Chord]
-      def |(callback)
-        case callback
+      def |(other)
+        case other
         when Signature
-          Chord.new(self, callback)
+          Chord.new(self, other)
         when Chain
           # Group followed by chain - callback is first task in chain
-          Chord.new(self, callback.first).tap do |chord|
+          Chord.new(self, other.first).tap do |chord|
             # Link remaining chain tasks
-            callback.tasks[1..].each { |t| chord.body.link(t) }
+            other.tasks[1..].each { |t| chord.body.link(t) }
           end
         else
-          raise ArgumentError, "Cannot pipe Group into #{callback.class}"
+          raise ArgumentError, "Cannot pipe Group into #{other.class}"
         end
       end
 
@@ -180,7 +180,7 @@ module Rhubarb
       def to_h
         {
           group: @tasks.map(&:to_h),
-          id: @id
+          id: @id,
         }
       end
 

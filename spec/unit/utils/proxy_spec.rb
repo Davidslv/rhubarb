@@ -4,7 +4,10 @@ RSpec.describe Rhubarb::Utils::Proxy do
   describe "#__evaluate__" do
     it "evaluates the thunk lazily" do
       evaluated = false
-      proxy = described_class.new { evaluated = true; "result" }
+      proxy = described_class.new do
+        evaluated = true
+        "result"
+      end
 
       expect(evaluated).to be false
       expect(proxy.__evaluate__).to eq("result")
@@ -13,7 +16,10 @@ RSpec.describe Rhubarb::Utils::Proxy do
 
     it "caches the result" do
       call_count = 0
-      proxy = described_class.new { call_count += 1; "result" }
+      proxy = described_class.new do
+        call_count += 1
+        "result"
+      end
 
       3.times { proxy.__evaluate__ }
       expect(call_count).to eq(1)
@@ -49,7 +55,7 @@ RSpec.describe Rhubarb::Utils::Proxy do
     it "works with hashes" do
       proxy = described_class.new { { a: 1, b: 2 } }
       expect(proxy[:a]).to eq(1)
-      expect(proxy.keys).to eq(%i[a b])
+      expect(proxy.keys).to eq([:a, :b])
     end
   end
 
@@ -85,7 +91,10 @@ RSpec.describe Rhubarb::Utils::CachedProxy do
   describe "#value" do
     it "evaluates and caches the value" do
       call_count = 0
-      proxy = described_class.new { call_count += 1; "result" }
+      proxy = described_class.new do
+        call_count += 1
+        "result"
+      end
 
       expect(call_count).to eq(0)
       expect(proxy.value).to eq("result")
@@ -108,7 +117,10 @@ RSpec.describe Rhubarb::Utils::CachedProxy do
   describe "#reset!" do
     it "allows re-evaluation" do
       call_count = 0
-      proxy = described_class.new { call_count += 1; "result" }
+      proxy = described_class.new do
+        call_count += 1
+        "result"
+      end
 
       proxy.value
       expect(call_count).to eq(1)

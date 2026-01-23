@@ -58,7 +58,7 @@ RSpec.describe Rhubarb::Task::Retry do
         backoff: true,
         default_retry_delay: 10,
         retry_backoff_max: 50,
-        retry_backoff_jitter: false
+        retry_backoff_jitter: false,
       }
 
       delay = described_class.calculate_delay(5, options)
@@ -69,7 +69,7 @@ RSpec.describe Rhubarb::Task::Retry do
       options = {
         backoff: true,
         default_retry_delay: 100,
-        retry_backoff_jitter: true
+        retry_backoff_jitter: true,
       }
 
       delays = 10.times.map { described_class.calculate_delay(0, options) }

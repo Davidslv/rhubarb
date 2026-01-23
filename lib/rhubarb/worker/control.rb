@@ -16,40 +16,40 @@ module Rhubarb
     #
     class Control
       # Control commands that can be sent to workers
-      COMMANDS = %i[
-        ping
-        shutdown
-        pool_grow
-        pool_shrink
-        pool_restart
-        add_consumer
-        cancel_consumer
-        active_queues
-        stats
-        dump_conf
-        report
-        heartbeat
-        revoke
-        rate_limit
-        time_limit
-        enable_events
-        disable_events
+      COMMANDS = [
+        :ping,
+        :shutdown,
+        :pool_grow,
+        :pool_shrink,
+        :pool_restart,
+        :add_consumer,
+        :cancel_consumer,
+        :active_queues,
+        :stats,
+        :dump_conf,
+        :report,
+        :heartbeat,
+        :revoke,
+        :rate_limit,
+        :time_limit,
+        :enable_events,
+        :disable_events,
       ].freeze
 
       # Inspection commands (read-only)
-      INSPECT_COMMANDS = %i[
-        active
-        reserved
-        scheduled
-        revoked
-        registered
-        stats
-        query_task
-        conf
-        ping
-        clock
-        memdump
-        objgraph
+      INSPECT_COMMANDS = [
+        :active,
+        :reserved,
+        :scheduled,
+        :revoked,
+        :registered,
+        :stats,
+        :query_task,
+        :conf,
+        :ping,
+        :clock,
+        :memdump,
+        :objgraph,
       ].freeze
 
       attr_reader :app
@@ -107,7 +107,7 @@ module Rhubarb
         broadcast(destination: destination).revoke(
           task_id: task_id,
           terminate: terminate,
-          signal: signal
+          signal: signal,
         )
       end
     end
@@ -206,7 +206,11 @@ module Rhubarb
       # Get local worker response (for single-process mode).
       def local_response(command, **kwargs)
         state = Worker.state
-        hostname = Socket.gethostname rescue "localhost"
+        hostname = begin
+          Socket.gethostname
+        rescue StandardError
+          "localhost"
+        end
 
         case command
         when :ping
@@ -343,7 +347,7 @@ module Rhubarb
       end
 
       # Handle command locally if possible.
-      def handle_local_command(command, **kwargs)
+      def handle_local_command(command, **_kwargs)
         case command
         when :revoke
           # Already handled in revoke method
@@ -394,7 +398,7 @@ module Rhubarb
           Worker.revocation.revoke(
             kwargs[:task_id],
             terminate: kwargs[:terminate],
-            signal: kwargs[:signal]
+            signal: kwargs[:signal],
           )
           { ok: "task revoked" }
         when :rate_limit

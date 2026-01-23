@@ -155,7 +155,7 @@ RSpec.describe Rhubarb::Utils::DependencyGraph do
 
       begin
         graph.topsort
-        fail "Expected CyclicDependencyError"
+        raise "Expected CyclicDependencyError"
       rescue described_class::CyclicDependencyError => e
         expect(e.cycle).to be_an(Array)
         expect(e.message).to include("Cyclic dependency")

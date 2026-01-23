@@ -182,7 +182,7 @@ module Rhubarb
 
       # Validate serializer
       serializer = self[:task_serializer]
-      unless %i[json msgpack marshal].include?(serializer.to_sym)
+      unless [:json, :msgpack, :marshal].include?(serializer.to_sym)
         raise ConfigurationError, "Invalid task_serializer: #{serializer}"
       end
 

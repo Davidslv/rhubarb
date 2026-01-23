@@ -60,7 +60,7 @@ module Rhubarb
         # Callbacks
         on_success: nil,
         on_failure: nil,
-        on_retry: nil
+        on_retry: nil,
       }.freeze
 
       class << self
@@ -86,16 +86,12 @@ module Rhubarb
           end
 
           # Validate time limits
-          if options[:time_limit] && options[:soft_time_limit]
-            if options[:soft_time_limit] > options[:time_limit]
-              raise ConfigurationError, "soft_time_limit cannot be greater than time_limit"
-            end
+          if options[:time_limit] && options[:soft_time_limit] && (options[:soft_time_limit] > options[:time_limit])
+            raise ConfigurationError, "soft_time_limit cannot be greater than time_limit"
           end
 
           # Validate rate_limit format
-          if options[:rate_limit]
-            validate_rate_limit!(options[:rate_limit])
-          end
+          validate_rate_limit!(options[:rate_limit]) if options[:rate_limit]
 
           # Validate autoretry_for
           if options[:autoretry_for] && !options[:autoretry_for].is_a?(Array)
@@ -119,7 +115,7 @@ module Rhubarb
           return nil if rate_limit.nil?
           return { limit: rate_limit, period: 1 } if rate_limit.is_a?(Integer)
 
-          match = rate_limit.to_s.match(/^(\d+)\/([smhd])$/i)
+          match = rate_limit.to_s.match(%r{^(\d+)/([smhd])$}i)
           raise ConfigurationError, "Invalid rate_limit format: #{rate_limit}" unless match
 
           limit = match[1].to_i

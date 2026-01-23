@@ -8,8 +8,8 @@ RSpec.describe Rhubarb::Backends::Base do
         result_backend: "redis://localhost:6379/0",
         result_serializer: :json,
         result_expires: 3600,
-        result_extended: false
-      }
+        result_extended: false,
+      },
     )
   end
 
@@ -91,7 +91,7 @@ RSpec.describe Rhubarb::Backends::Base do
 
   describe "#mark_as_started" do
     it "stores task as STARTED with metadata" do
-      backend.mark_as_started("task-789", meta: { pid: 12345 })
+      backend.mark_as_started("task-789", meta: { pid: 12_345 })
 
       expect(backend.get_state("task-789")).to eq("STARTED")
     end
@@ -165,18 +165,18 @@ RSpec.describe Rhubarb::Backends::Base do
     end
 
     it "raises ResultTimeoutError if timeout exceeded" do
-      expect {
+      expect do
         backend.wait_for_result("pending-task", timeout: 0.1, interval: 0.05)
-      }.to raise_error(Rhubarb::ResultTimeoutError)
+      end.to raise_error(Rhubarb::ResultTimeoutError)
     end
 
     it "propagates failure exceptions by default" do
       exc = StandardError.new("Task failed")
       backend.mark_as_failure("failed-task", exc)
 
-      expect {
+      expect do
         backend.wait_for_result("failed-task")
-      }.to raise_error(StandardError, "Task failed")
+      end.to raise_error(StandardError, "Task failed")
     end
 
     it "returns result without propagation when propagate: false" do
@@ -214,9 +214,9 @@ RSpec.describe Rhubarb::Backends::Base do
 
   describe "#incr" do
     it "raises NotImplementedError in base class" do
-      expect {
+      expect do
         backend.incr("group-id")
-      }.to raise_error(NotImplementedError)
+      end.to raise_error(NotImplementedError)
     end
   end
 

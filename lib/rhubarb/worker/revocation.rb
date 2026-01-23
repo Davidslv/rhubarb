@@ -52,11 +52,11 @@ module Rhubarb
             expires_at: expires_at,
             terminate: terminate,
             signal: signal.to_s.upcase,
-            revoked_at: Time.now
+            revoked_at: Time.now,
           }
         end
 
-        Rhubarb.logger&.info("Task #{task_id} revoked#{terminate ? ' (terminate)' : ''}")
+        Rhubarb.logger&.info("Task #{task_id} revoked#{" (terminate)" if terminate}")
         self
       end
 
@@ -77,7 +77,7 @@ module Rhubarb
           @revoked_stamps[key] = {
             expires_at: expires_at,
             terminate: terminate,
-            revoked_at: Time.now
+            revoked_at: Time.now,
           }
         end
 
@@ -135,20 +135,16 @@ module Rhubarb
           # Check by ID
           if @revoked_ids.key?(task_id)
             entry = @revoked_ids[task_id]
-            if entry[:expires_at] > Time.now && entry[:terminate]
-              return { terminate: true, signal: entry[:signal] }
-            end
+            return { terminate: true, signal: entry[:signal] } if entry[:expires_at] > Time.now && entry[:terminate]
           end
 
           # Check by stamps
           stamps.each do |key, value|
             stamp_key = { key.to_sym => value }
-            if @revoked_stamps.key?(stamp_key)
-              entry = @revoked_stamps[stamp_key]
-              if entry[:expires_at] > Time.now && entry[:terminate]
-                return { terminate: true, signal: "TERM" }
-              end
-            end
+            next unless @revoked_stamps.key?(stamp_key)
+
+            entry = @revoked_stamps[stamp_key]
+            return { terminate: true, signal: "TERM" } if entry[:expires_at] > Time.now && entry[:terminate]
           end
 
           nil
@@ -208,7 +204,7 @@ module Rhubarb
             end,
             stamps: @revoked_stamps.transform_keys(&:to_s).transform_values do |v|
               v.merge(expires_at: v[:expires_at].iso8601, revoked_at: v[:revoked_at].iso8601)
-            end
+            end,
           }
         end
       end
@@ -227,18 +223,22 @@ module Rhubarb
               expires_at: Time.parse(entry[:expires_at]),
               terminate: entry[:terminate],
               signal: entry[:signal],
-              revoked_at: Time.parse(entry[:revoked_at])
+              revoked_at: Time.parse(entry[:revoked_at]),
             }
           end
 
           (data[:stamps] || {}).each do |stamp_key, entry|
             entry = entry.transform_keys(&:to_sym)
             # Parse stamp key like "{:tenant_id=>\"123\"}"
-            key = eval(stamp_key) rescue next # rubocop:disable Security/Eval
+            key = begin
+              eval(stamp_key)
+            rescue StandardError
+              next
+            end
             @revoked_stamps[key] = {
               expires_at: Time.parse(entry[:expires_at]),
               terminate: entry[:terminate] || false,
-              revoked_at: Time.parse(entry[:revoked_at])
+              revoked_at: Time.parse(entry[:revoked_at]),
             }
           end
         end
@@ -275,9 +275,7 @@ module Rhubarb
         @revocation ||= Revocation.new
       end
 
-      def revocation=(registry)
-        @revocation = registry
-      end
+      attr_writer :revocation
     end
   end
 end

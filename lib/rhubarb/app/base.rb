@@ -227,7 +227,7 @@ module Rhubarb
       autoretry_for: [],
       retry_backoff: false,
       retry_backoff_max: 600,
-      retry_jitter: true
+      retry_jitter: true,
     }.freeze
 
     def initialize(name, app:, **options, &block)
@@ -352,7 +352,7 @@ module Rhubarb
         task_id: task_id,
         task_name: @name,
         args: args,
-        kwargs: kwargs
+        kwargs: kwargs,
       )
 
       push_request(context)
@@ -360,11 +360,9 @@ module Rhubarb
         result = run(*args, **kwargs)
         Result::EagerResult.new(task_id, result, state: :success)
       rescue StandardError => e
-        if @app.config[:task_eager_propagates]
-          raise
-        else
-          Result::EagerResult.new(task_id, e, state: :failure)
-        end
+        raise if @app.config[:task_eager_propagates]
+
+        Result::EagerResult.new(task_id, e, state: :failure)
       ensure
         pop_request
       end
@@ -393,7 +391,7 @@ module Rhubarb
         exchange: options[:exchange],
         routing_key: options[:routing_key],
         priority: options[:priority],
-        headers: options[:headers]
+        headers: options[:headers],
       }
 
       # Publish via AMQP
@@ -403,7 +401,7 @@ module Rhubarb
       Result::AsyncResult.new(
         task_id,
         app: @app,
-        backend: @app.backend
+        backend: @app.backend,
       )
     end
 

@@ -25,7 +25,7 @@ module Rhubarb
     # @return [Object] the task result
     def trace(request)
       task_id = request.task_id
-      task_name = request.task_name
+      request.task_name
 
       # Emit pre-run signal
       emit_prerun(request)
@@ -36,8 +36,6 @@ module Rhubarb
       request.mark_started
       result = nil
       state = :success
-      exception = nil
-      traceback = nil
 
       begin
         # Execute the task
@@ -45,29 +43,23 @@ module Rhubarb
 
         # Handle success
         handle_success(request, result)
-
-      rescue Retry => retry_exc
+      rescue Retry => e
         # Handle retry request
         state = :retry
-        exception = retry_exc.original_exception || retry_exc
-        traceback = format_traceback(exception)
-        handle_retry(request, retry_exc)
-
-      rescue Reject => reject_exc
+        exception = e.original_exception || e
+        format_traceback(exception)
+        handle_retry(request, e)
+      rescue Reject => e
         # Handle rejection
         state = :rejected
-        exception = reject_exc
-        handle_reject(request, reject_exc)
-
+        handle_reject(request, e)
       rescue Ignore
         # Task asked to be ignored, no result storage
         state = :ignored
         return nil
-
       rescue StandardError => e
         # Handle failure
         state = :failure
-        exception = e
         traceback = format_traceback(e)
         handle_failure(request, e, traceback)
       end
@@ -76,7 +68,6 @@ module Rhubarb
       emit_postrun(request, result, state)
 
       result
-
     rescue StandardError => e
       # Tracer-level error (shouldn't happen often)
       Rhubarb.logger&.error { "Tracer error for #{task_id}: #{e.message}" }
@@ -93,9 +84,9 @@ module Rhubarb
       return if request.ignore_result?
 
       @app.backend.mark_as_started(request.task_id, meta: {
-        pid: Process.pid,
-        hostname: request.hostname
-      })
+                                     pid: Process.pid,
+                                     hostname: request.hostname,
+                                   },)
     end
 
     def handle_success(request, result)
@@ -105,7 +96,7 @@ module Rhubarb
       @app.backend.mark_as_done(
         request.task_id,
         result,
-        request: build_request_meta(request)
+        request: build_request_meta(request),
       )
 
       # Handle chain/callbacks
@@ -118,7 +109,7 @@ module Rhubarb
     end
 
     def handle_failure(request, exception, traceback)
-      task = request.task
+      request.task
 
       # Check for auto-retry
       if should_retry?(request, exception)
@@ -132,7 +123,7 @@ module Rhubarb
           request.task_id,
           exception,
           traceback: traceback,
-          request: build_request_meta(request)
+          request: build_request_meta(request),
         )
       end
 
@@ -163,7 +154,7 @@ module Rhubarb
           request.task_id,
           { reason: reject_exc.reason },
           Backends::Base::REJECTED,
-          request: build_request_meta(request)
+          request: build_request_meta(request),
         )
       end
 
@@ -198,7 +189,7 @@ module Rhubarb
         retries: request.retries + 1,
         eta: eta,
         root_id: request.root_id,
-        parent_id: request.parent_id
+        parent_id: request.parent_id,
       )
 
       # Store retry state
@@ -206,7 +197,7 @@ module Rhubarb
         @app.backend.mark_as_retry(
           request.task_id,
           exception,
-          request: build_request_meta(request)
+          request: build_request_meta(request),
         )
       end
 
@@ -236,17 +227,15 @@ module Rhubarb
       return unless request.callbacks
 
       request.callbacks.each do |callback|
-        begin
-          @app.send_task(
-            callback["task"],
-            args: [result] + (callback["args"] || []),
-            kwargs: callback["kwargs"] || {},
-            root_id: request.root_id,
-            parent_id: request.task_id
-          )
-        rescue StandardError => e
-          Rhubarb.logger&.error { "Callback error: #{e.message}" }
-        end
+        @app.send_task(
+          callback["task"],
+          args: [result] + (callback["args"] || []),
+          kwargs: callback["kwargs"] || {},
+          root_id: request.root_id,
+          parent_id: request.task_id,
+        )
+      rescue StandardError => e
+        Rhubarb.logger&.error { "Callback error: #{e.message}" }
       end
     end
 
@@ -254,21 +243,19 @@ module Rhubarb
       return unless request.errbacks
 
       request.errbacks.each do |errback|
-        begin
-          @app.send_task(
-            errback["task"],
-            args: [request.task_id, exception.class.name, exception.message],
-            kwargs: errback["kwargs"] || {},
-            root_id: request.root_id,
-            parent_id: request.task_id
-          )
-        rescue StandardError => e
-          Rhubarb.logger&.error { "Errback error: #{e.message}" }
-        end
+        @app.send_task(
+          errback["task"],
+          args: [request.task_id, exception.class.name, exception.message],
+          kwargs: errback["kwargs"] || {},
+          root_id: request.root_id,
+          parent_id: request.task_id,
+        )
+      rescue StandardError => e
+        Rhubarb.logger&.error { "Errback error: #{e.message}" }
       end
     end
 
-    def handle_chord_part(request, result)
+    def handle_chord_part(request, _result)
       return unless request.group_id && request.chord
 
       # Increment chord counter
@@ -276,7 +263,7 @@ module Rhubarb
 
       # Check if this was the last task in the group
       # Note: This is simplified. Real implementation needs group size tracking.
-      chord_callback = request.chord
+      request.chord
 
       Rhubarb.logger&.debug { "Chord #{request.group_id}: #{count} tasks completed" }
     end
@@ -287,7 +274,7 @@ module Rhubarb
         task_id: request.task_id,
         task: request.task,
         args: request.args,
-        kwargs: request.kwargs
+        kwargs: request.kwargs,
       )
     end
 
@@ -299,7 +286,7 @@ module Rhubarb
         args: request.args,
         kwargs: request.kwargs,
         retval: result,
-        state: state
+        state: state,
       )
     end
 
@@ -310,7 +297,7 @@ module Rhubarb
         kwargs: request.kwargs,
         hostname: request.hostname,
         retries: request.retries,
-        queue: request.delivery_info&.dig(:routing_key)
+        queue: request.delivery_info&.dig(:routing_key),
       }
     end
 

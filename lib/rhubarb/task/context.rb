@@ -129,7 +129,7 @@ module Rhubarb
           headers: @headers,
           properties: @properties,
           timelimit: @timelimit,
-          called_directly: @called_directly
+          called_directly: @called_directly,
         }
       end
 
@@ -138,7 +138,7 @@ module Rhubarb
       # @param attrs [Hash] attributes to update
       # @return [Context] new context
       def with(**attrs)
-        Context.new(**to_h.merge(attrs))
+        Context.new(**to_h, **attrs)
       end
 
       # Create a child context (for chained tasks).
@@ -153,7 +153,7 @@ module Rhubarb
           root_id: @root_id,
           parent_id: @task_id,
           headers: @headers.dup,
-          called_directly: false
+          called_directly: false,
         )
       end
 

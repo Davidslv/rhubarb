@@ -135,8 +135,7 @@ RSpec.describe Rhubarb::TaskRegistry do
       registry.register("task1", task1)
       registry.register("task2", task2)
 
-      pairs = []
-      registry.each { |name, task| pairs << [name, task] }
+      pairs = registry.map { |name, task| [name, task] }
 
       expect(pairs).to contain_exactly(["task1", task1], ["task2", task2])
     end

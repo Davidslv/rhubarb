@@ -23,7 +23,7 @@ module Rhubarb
         super(controller, concurrency: concurrency)
         @executor = nil
         @active_count = Concurrent::AtomicFixnum.new(0)
-        @max_queue = max_queue || @concurrency * 10
+        @max_queue = max_queue || (@concurrency * 10)
       end
 
       # Apply a task for execution in the thread pool.
@@ -37,17 +37,15 @@ module Rhubarb
         @controller.state.reserved_requests.add(request)
 
         Concurrent::Future.execute(executor: @executor) do
-          begin
-            @active_count.increment
-            @controller.state.reserved_requests.remove(request)
-            @controller.state.active_requests.add(request)
+          @active_count.increment
+          @controller.state.reserved_requests.remove(request)
+          @controller.state.active_requests.add(request)
 
-            execute_task(request, delivery_info)
-          ensure
-            @active_count.decrement
-            @controller.state.active_requests.remove(request)
-            @controller.state.increment_total(request.task_name)
-          end
+          execute_task(request, delivery_info)
+        ensure
+          @active_count.decrement
+          @controller.state.active_requests.remove(request)
+          @controller.state.increment_total(request.task_name)
         end
       end
 
@@ -66,7 +64,7 @@ module Rhubarb
         if @executor
           base.merge(
             queue_length: @executor.queue_length,
-            completed_tasks: @executor.completed_task_count
+            completed_tasks: @executor.completed_task_count,
           )
         else
           base
@@ -76,10 +74,10 @@ module Rhubarb
       # Grow the pool by increasing max_threads.
       #
       # @param count [Integer] number of threads to add
-      def grow(count = 1)
+      def grow(_count = 1)
         return unless @executor
 
-        new_max = @executor.max_length + count
+        @executor.max_length
         # concurrent-ruby doesn't support dynamic resizing of max_threads
         # Log a warning instead
         Rhubarb.logger&.warn { "ThreadPool doesn't support dynamic grow. Restart pool with new concurrency." }
@@ -88,7 +86,7 @@ module Rhubarb
       # Shrink the pool by decreasing max_threads.
       #
       # @param count [Integer] number of threads to remove
-      def shrink(count = 1)
+      def shrink(_count = 1)
         return unless @executor
 
         Rhubarb.logger&.warn { "ThreadPool doesn't support dynamic shrink. Restart pool with new concurrency." }
@@ -101,7 +99,7 @@ module Rhubarb
           min_threads: 1,
           max_threads: @concurrency,
           max_queue: @max_queue,
-          fallback_policy: :caller_runs
+          fallback_policy: :caller_runs,
         )
       end
 
@@ -109,9 +107,7 @@ module Rhubarb
         return unless @executor
 
         @executor.shutdown
-        unless @executor.wait_for_termination(timeout)
-          @executor.kill
-        end
+        @executor.kill unless @executor.wait_for_termination(timeout)
         @executor = nil
       end
     end

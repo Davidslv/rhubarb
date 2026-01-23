@@ -30,7 +30,7 @@ module Rhubarb
         retry_backoff_max: 600,          # 10 minutes max
         retry_backoff_jitter: true,
         retry_errors: nil,               # Retry all errors
-        dont_retry_errors: []            # Never retry these
+        dont_retry_errors: [], # Never retry these
       }.freeze
 
       # Mixin for task classes
@@ -62,7 +62,7 @@ module Rhubarb
               task_name: request.task_name,
               task_id: request.id,
               retries: current_retries,
-              exception: exc
+              exception: exc,
             )
           end
 
@@ -72,7 +72,7 @@ module Rhubarb
             eta: eta,
             backoff: backoff,
             retries: current_retries,
-            task_options: task_options
+            task_options: task_options,
           )
 
           # Schedule the retry
@@ -81,15 +81,17 @@ module Rhubarb
             delay: delay,
             retries: current_retries + 1,
             exc: exc,
-            **kwargs
+            **kwargs,
           )
 
           # Raise Retry exception to signal task framework
+          return unless throw
+
           raise Rhubarb::Retry.new(
             exc: exc,
             when: delay.is_a?(Time) ? delay : Time.now + delay,
-            task_id: request.id
-          ) if throw
+            task_id: request.id,
+          )
         end
 
         alias retry retry_task
@@ -151,12 +153,12 @@ module Rhubarb
             request.task_name,
             args: request.args,
             kwargs: request.kwargs,
-            app: request.app
+            app: request.app,
           )
 
           options = {
             retries: retries,
-            task_id: request.id  # Keep same task ID for tracking
+            task_id: request.id, # Keep same task ID for tracking
           }
 
           if delay.is_a?(Time)
@@ -169,7 +171,7 @@ module Rhubarb
 
           Rhubarb.logger&.info(
             "Task #{request.task_name}[#{request.id}] retrying in " \
-            "#{delay.is_a?(Time) ? delay : "#{delay}s"} (attempt #{retries})"
+            "#{delay.is_a?(Time) ? delay : "#{delay}s"} (attempt #{retries})",
           )
 
           sig.apply_async(**options)
@@ -196,9 +198,7 @@ module Rhubarb
         return false if dont_retry.any? { |klass| exc.is_a?(klass) }
 
         # If retry_errors specified, only retry those
-        if retry_errors
-          return retry_errors.any? { |klass| exc.is_a?(klass) }
-        end
+        return retry_errors.any? { |klass| exc.is_a?(klass) } if retry_errors
 
         # Default: retry all errors
         true

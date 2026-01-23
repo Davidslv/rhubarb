@@ -95,7 +95,7 @@ module Rhubarb
           recovery_attempts: @app.config[:broker_connection_max_retries] || 100,
           recovery_interval: 1.0,
           heartbeat: @app.config[:broker_heartbeat] || 120,
-          connection_timeout: @app.config[:broker_connection_timeout] || 4.0
+          connection_timeout: @app.config[:broker_connection_timeout] || 4.0,
         }
       end
 
@@ -127,7 +127,7 @@ module Rhubarb
       end
 
       def stop_consuming
-        @consumers.each do |_queue_name, consumer|
+        @consumers.each_value do |consumer|
           consumer.cancel
         rescue StandardError => e
           Rhubarb.logger&.warn { "Error canceling consumer: #{e.message}" }
@@ -156,7 +156,7 @@ module Rhubarb
           request = Request.from_message(
             message_data,
             delivery_info: delivery_info,
-            app: @app
+            app: @app,
           )
 
           # Check if revoked
@@ -175,7 +175,6 @@ module Rhubarb
 
           # Dispatch to pool
           @controller.pool.apply(request, delivery_info)
-
         rescue StandardError => e
           Rhubarb.logger&.error { "Error handling message: #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}" }
 

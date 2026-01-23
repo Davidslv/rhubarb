@@ -192,7 +192,7 @@ RSpec.describe Rhubarb::Utils::RateLimiter do
     end
 
     it "handles decimal rates" do
-      rate, _ = described_class.parse_rate_spec("0.5/s")
+      rate, = described_class.parse_rate_spec("0.5/s")
       expect(rate).to eq(0.5)
     end
   end

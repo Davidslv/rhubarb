@@ -49,7 +49,7 @@ module Rhubarb
         chord_info = {
           chord_id: @id,
           chord_size: @header.size,
-          callback: callback.to_h
+          callback: callback.to_h,
         }
 
         # Dispatch all header tasks with chord info
@@ -161,9 +161,9 @@ module Rhubarb
         {
           chord: {
             header: @header.to_h,
-            body: @body.to_h
+            body: @body.to_h,
           },
-          id: @id
+          id: @id,
         }
       end
 

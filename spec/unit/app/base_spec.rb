@@ -89,7 +89,10 @@ RSpec.describe Rhubarb::Application do
     it "is idempotent" do
       app = described_class.new
       call_count = 0
-      allow(app.config).to receive(:validate!) { call_count += 1; app.config }
+      allow(app.config).to receive(:validate!) {
+        call_count += 1
+        app.config
+      }
 
       app.finalize!
       app.finalize!
@@ -153,7 +156,7 @@ RSpec.describe Rhubarb::TaskWrapper do
     end
 
     it "passes self when bind: true" do
-      task = described_class.new("test.add", app: app, bind: true) { |self_task, x| self_task.name }
+      task = described_class.new("test.add", app: app, bind: true) { |self_task, _x| self_task.name }
 
       expect(task.call(1)).to eq("test.add")
     end

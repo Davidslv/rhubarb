@@ -6,8 +6,7 @@ RSpec.describe Rhubarb::Events::Dispatcher do
   end
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
   end
 
   describe "#initialize" do
@@ -32,7 +31,7 @@ RSpec.describe Rhubarb::Events::Dispatcher do
     it "subscribes to event type" do
       dispatcher = described_class.new
       events = []
-      handler = dispatcher.on(:task_started) { |e| events << e }
+      dispatcher.on(:task_started) { |e| events << e }
 
       dispatcher.task_started(task_id: "123", name: "my_task")
 

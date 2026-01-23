@@ -78,7 +78,7 @@ module Rhubarb
             active: @active_requests.to_a,
             reserved: @reserved_requests.to_a,
             revoked: @revoked.to_a,
-            total: @total_count.total
+            total: @total_count.total,
           }
         end
       end
@@ -341,9 +341,7 @@ module Rhubarb
       # Set the global worker state.
       #
       # @param state [State]
-      def state=(state)
-        @state = state
-      end
+      attr_writer :state
 
       # Reset the global state (mainly for testing).
       def reset_state!

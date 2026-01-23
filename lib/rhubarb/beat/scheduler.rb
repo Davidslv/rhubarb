@@ -60,7 +60,7 @@ module Rhubarb
             args: args,
             kwargs: kwargs,
             enabled: enabled,
-            options: options
+            options: options,
           )
 
           # Preserve last_run_at if updating existing entry
@@ -150,9 +150,7 @@ module Rhubarb
             end
 
             # Track smallest wait time for next tick
-            if estimate[:next_run_in] && estimate[:next_run_in] < next_tick
-              next_tick = estimate[:next_run_in]
-            end
+            next_tick = estimate[:next_run_in] if estimate[:next_run_in] && estimate[:next_run_in] < next_tick
           end
 
           @tick_count += 1
@@ -177,8 +175,8 @@ module Rhubarb
       # @return [ScheduleEntry, nil]
       def next_due_entry
         @entries.values
-          .select(&:enabled?)
-          .min_by { |e| e.remaining_estimate[:next_run_in] || Float::INFINITY }
+                .select(&:enabled?)
+                .min_by { |e| e.remaining_estimate[:next_run_in] || Float::INFINITY }
       end
 
       # Get all entries sorted by next run time.
@@ -186,8 +184,8 @@ module Rhubarb
       # @return [Array<ScheduleEntry>]
       def entries_by_next_run
         @entries.values
-          .select(&:enabled?)
-          .sort_by { |e| e.remaining_estimate[:next_run_in] || Float::INFINITY }
+                .select(&:enabled?)
+                .sort_by { |e| e.remaining_estimate[:next_run_in] || Float::INFINITY }
       end
 
       # Load schedule from a configuration hash.
@@ -203,7 +201,7 @@ module Rhubarb
             schedule: parse_schedule_config(entry_config[:schedule]),
             args: entry_config[:args] || [],
             kwargs: (entry_config[:kwargs] || {}).transform_keys(&:to_sym),
-            **(entry_config[:options] || {}).transform_keys(&:to_sym)
+            **(entry_config[:options] || {}).transform_keys(&:to_sym),
           )
         end
       end
@@ -216,7 +214,7 @@ module Rhubarb
 
         state = {
           saved_at: Time.now.iso8601,
-          entries: @entries.transform_values(&:to_h)
+          entries: @entries.transform_values(&:to_h),
         }
 
         FileUtils.mkdir_p(File.dirname(@schedule_file))
@@ -270,7 +268,7 @@ module Rhubarb
           enabled_entries: enabled_count,
           disabled_entries: @entries.size - enabled_count,
           total_tick_count: @tick_count,
-          total_run_count: total_runs
+          total_run_count: total_runs,
         }
       end
 

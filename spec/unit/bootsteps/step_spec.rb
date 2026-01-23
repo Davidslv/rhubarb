@@ -168,8 +168,8 @@ RSpec.describe Rhubarb::Bootsteps::ThreadedStep do
     Class.new(described_class) do
       name "threaded"
 
-      def run(parent)
-        sleep 10  # Long-running task
+      def run(_parent)
+        sleep 10 # Long-running task
       end
     end
   end

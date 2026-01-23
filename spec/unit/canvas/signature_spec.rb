@@ -18,8 +18,7 @@ RSpec.describe Rhubarb::Canvas::Signature do
 
   let(:app) do
     a = instance_double(Rhubarb::Application)
-    allow(a).to receive(:tasks).and_return({ "my_app.add" => task, "my_app.log" => task, "my_app.handle_error" => task, "my_app.multiply" => task })
-    allow(a).to receive(:backend).and_return(backend)
+    allow(a).to receive_messages(tasks: { "my_app.add" => task, "my_app.log" => task, "my_app.handle_error" => task, "my_app.multiply" => task }, backend: backend)
     a
   end
 
@@ -74,7 +73,7 @@ RSpec.describe Rhubarb::Canvas::Signature do
       sig = described_class.new("my_app.add", args: [1, 2], app: app)
 
       expect(task).to receive(:apply_async).with(
-        hash_including(args: [1, 2, 3], kwargs: {}, task_id: sig.id)
+        hash_including(args: [1, 2, 3], kwargs: {}, task_id: sig.id),
       )
 
       sig.apply_async(args: [3])

@@ -41,7 +41,7 @@ RSpec.describe Rhubarb::Configuration do
     it "yields block if not set" do
       config = described_class.new
 
-      expect(config.fetch(:unknown) { "computed" }).to eq("computed")
+      expect(config.fetch(:unknown, "computed")).to eq("computed")
     end
   end
 

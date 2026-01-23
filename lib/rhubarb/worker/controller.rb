@@ -15,7 +15,7 @@ module Rhubarb
       # Default bootsteps for the worker
       DEFAULT_STEPS = [
         Concurrency::PoolStep,
-        ConsumerStep
+        ConsumerStep,
       ].freeze
 
       attr_reader :app, :state, :consumer, :pool, :tracer, :blueprint,
@@ -47,7 +47,7 @@ module Rhubarb
           return self if @running
 
           Rhubarb.logger&.info { "Starting worker: #{@hostname}" }
-          Rhubarb.logger&.info { "Queues: #{@queues.join(', ')}" }
+          Rhubarb.logger&.info { "Queues: #{@queues.join(", ")}" }
           Rhubarb.logger&.info { "Concurrency: #{@concurrency}" }
 
           # Finalize the app
@@ -103,9 +103,7 @@ module Rhubarb
         setup_signals
 
         # Wait for shutdown
-        while @running && !@should_stop
-          sleep 1
-        end
+        sleep 1 while @running && !@should_stop
 
         self
       end
@@ -138,8 +136,8 @@ module Rhubarb
 
         if terminate
           # Find and terminate active request
-          request = @state.active_requests[task_id]
-          # Note: Termination requires pool support
+          @state.active_requests[task_id]
+          # NOTE: Termination requires pool support
           Rhubarb.logger&.info { "Task #{task_id} revoked (terminate=#{terminate})" }
         else
           Rhubarb.logger&.info { "Task #{task_id} revoked" }
@@ -158,7 +156,7 @@ module Rhubarb
           pool: @pool.info,
           active: @state.active_count,
           reserved: @state.reserved_count,
-          total: @state.total
+          total: @state.total,
         }
       end
 
@@ -173,7 +171,7 @@ module Rhubarb
           queues: @queues,
           concurrency: @concurrency,
           pool: @pool.class.name,
-          running: @running
+          running: @running,
         }
       end
 

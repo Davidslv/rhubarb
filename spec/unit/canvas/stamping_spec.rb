@@ -124,7 +124,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
     describe "#visit" do
       it "can be overridden" do
         visitor = Class.new(described_class::StampVisitor) do
-          def visit(signature, stamps)
+          def visit(_signature, stamps)
             stamps[:visited] = true
           end
         end.new
@@ -185,7 +185,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
     describe "#apply" do
       it "applies all visitors to a signature" do
         visitor = Class.new(described_class::StampVisitor) do
-          def visit(signature, stamps)
+          def visit(_signature, stamps)
             stamps[:processed] = true
           end
         end.new
@@ -200,7 +200,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
 
       it "passes initial stamps to visitors" do
         visitor = Class.new(described_class::StampVisitor) do
-          def visit(signature, stamps)
+          def visit(_signature, stamps)
             stamps[:seen_initial] = stamps[:initial] == true
           end
         end.new
@@ -220,7 +220,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
 
       it "processes a chain" do
         visitor = Class.new(described_class::StampVisitor) do
-          def visit(signature, stamps)
+          def visit(_signature, stamps)
             stamps[:count] ||= 0
             stamps[:count] += 1
           end
@@ -254,7 +254,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
       parent_headers = {
         correlation_id: "parent-123",
         tenant_id: "tenant-1",
-        task_id: "should-not-propagate"
+        task_id: "should-not-propagate",
       }
 
       sig = Rhubarb::Canvas::Signature.new("my_app.add", app: app)
@@ -268,7 +268,7 @@ RSpec.describe Rhubarb::Canvas::Stamping do
     it "respects exclude list" do
       parent_headers = {
         key1: "value1",
-        key2: "value2"
+        key2: "value2",
       }
 
       sig = Rhubarb::Canvas::Signature.new("my_app.add", app: app)
@@ -282,16 +282,14 @@ RSpec.describe Rhubarb::Canvas::Stamping do
   describe ".extract_stamps" do
     it "extracts stamps from context" do
       context = double("Context",
-        correlation_id: "corr-123",
-        root_id: "root-123",
-        parent_id: nil,
-        group_id: nil,
-        chord_id: nil,
-        trace_id: nil,
-        span_id: nil
-      )
-      allow(context).to receive(:respond_to?).and_return(true)
-      allow(context).to receive(:headers).and_return({})
+                       correlation_id: "corr-123",
+                       root_id: "root-123",
+                       parent_id: nil,
+                       group_id: nil,
+                       chord_id: nil,
+                       trace_id: nil,
+                       span_id: nil,)
+      allow(context).to receive_messages(respond_to?: true, headers: {})
 
       stamps = described_class.extract_stamps(context)
 

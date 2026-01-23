@@ -117,7 +117,7 @@ RSpec.describe Rhubarb::Result::AsyncResult do
         "task-123",
         timeout: 10,
         interval: 0.5,
-        propagate: true
+        propagate: true,
       ).and_return(42)
 
       result.get(timeout: 10)
@@ -128,7 +128,7 @@ RSpec.describe Rhubarb::Result::AsyncResult do
         "task-123",
         timeout: nil,
         interval: 0.5,
-        propagate: false
+        propagate: false,
       ).and_return({ "exc_type" => "RuntimeError" })
 
       result.get(propagate: false)
@@ -163,20 +163,20 @@ RSpec.describe Rhubarb::Result::AsyncResult do
     it "raises ResultTimeoutError if timeout exceeded" do
       allow(mock_backend).to receive(:get_task_meta).and_return({ "status" => "PENDING" })
 
-      expect {
+      expect do
         result.wait(timeout: 0.1, interval: 0.05)
-      }.to raise_error(Rhubarb::ResultTimeoutError)
+      end.to raise_error(Rhubarb::ResultTimeoutError)
     end
   end
 
   describe "#info" do
     it "returns metadata about the task" do
       allow(mock_backend).to receive(:get_task_meta).and_return({
-        "status" => "SUCCESS",
-        "result" => 42,
-        "date_done" => "2024-01-01T00:00:00Z",
-        "traceback" => nil
-      })
+                                                                  "status" => "SUCCESS",
+                                                                  "result" => 42,
+                                                                  "date_done" => "2024-01-01T00:00:00Z",
+                                                                  "traceback" => nil,
+                                                                })
 
       info = result.info
       expect(info[:task_id]).to eq("task-123")
@@ -188,9 +188,9 @@ RSpec.describe Rhubarb::Result::AsyncResult do
   describe "#children" do
     it "returns AsyncResult instances for child tasks" do
       allow(mock_backend).to receive(:get_task_meta).and_return({
-        "status" => "SUCCESS",
-        "children" => ["child-1", "child-2"]
-      })
+                                                                  "status" => "SUCCESS",
+                                                                  "children" => ["child-1", "child-2"],
+                                                                })
 
       children = result.children
       expect(children.size).to eq(2)

@@ -9,7 +9,7 @@ RSpec.describe Rhubarb::Bootsteps::Blueprint do
   end
 
   let(:step_b) do
-    step_a_ref = step_a
+    step_a
     Class.new(Rhubarb::Bootsteps::Step) do
       name "step_b"
       requires "step_a"
@@ -59,9 +59,9 @@ RSpec.describe Rhubarb::Bootsteps::Blueprint do
       # step_b requires step_a which is not included
       blueprint = described_class.new([step_b])
 
-      expect {
+      expect do
         blueprint.apply(parent)
-      }.to raise_error(Rhubarb::ConfigurationError, /requires.*step_a/)
+      end.to raise_error(Rhubarb::ConfigurationError, /requires.*step_a/)
     end
   end
 

@@ -1,0 +1,233 @@
+require:
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.0
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "vendor/**/*"
+    - "celery/**/*"
+    - "bin/**/*"
+    - "tmp/**/*"
+    - "*.gemspec"
+
+# Layout
+Layout/LineLength:
+  Max: 120
+  Exclude:
+    - "spec/**/*"
+
+Layout/EmptyLinesAroundModuleBody:
+  Enabled: false
+
+Layout/EmptyLinesAroundClassBody:
+  Enabled: false
+
+# Metrics - relaxed for complex distributed systems code
+Metrics/MethodLength:
+  Max: 75
+  Exclude:
+    - "spec/**/*"
+
+Metrics/ClassLength:
+  Max: 600
+  Exclude:
+    - "spec/**/*"
+
+Metrics/ModuleLength:
+  Max: 500
+  Exclude:
+    - "spec/**/*"
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "*.gemspec"
+
+Metrics/AbcSize:
+  Max: 50
+  Exclude:
+    - "spec/**/*"
+
+Metrics/CyclomaticComplexity:
+  Max: 20
+
+Metrics/PerceivedComplexity:
+  Max: 20
+
+Metrics/ParameterLists:
+  Max: 8
+  CountKeywordArgs: false
+
+# Style
+Style/Documentation:
+  Enabled: false
+
+Style/FrozenStringLiteralComment:
+  Enabled: true
+  EnforcedStyle: always
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: consistent_comma
+
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: consistent_comma
+
+Style/TrailingCommaInArguments:
+  EnforcedStyleForMultiline: consistent_comma
+
+Style/SymbolArray:
+  EnforcedStyle: brackets
+
+Style/WordArray:
+  EnforcedStyle: brackets
+
+Style/HashSyntax:
+  EnforcedShorthandSyntax: never
+
+Style/OptionalBooleanParameter:
+  Enabled: false
+
+# Naming
+Naming/FileName:
+  Exclude:
+    - "lib/rhubarb.rb"
+
+Naming/MethodParameterName:
+  AllowedNames:
+    - n
+    - id
+    - x
+    - y
+    - a
+    - b
+    - i
+    - e
+    - _
+    - s
+    - t
+    - to
+    - dt
+    - at
+
+Naming/PredicatePrefix:
+  Enabled: false
+
+Naming/PredicateMethod:
+  Enabled: false
+
+Naming/AccessorMethodName:
+  Enabled: false
+
+Naming/VariableNumber:
+  Exclude:
+    - "spec/**/*"
+
+# Lint
+Lint/AmbiguousBlockAssociation:
+  Exclude:
+    - "spec/**/*"
+
+Lint/DuplicateBranch:
+  Enabled: false
+
+Lint/UnusedMethodArgument:
+  AllowUnusedKeywordArguments: true
+
+Lint/UnusedBlockArgument:
+  Exclude:
+    - "spec/**/*"
+
+# RSpec
+RSpec/ExampleLength:
+  Max: 25
+
+RSpec/MultipleExpectations:
+  Max: 8
+
+RSpec/NestedGroups:
+  Max: 5
+
+RSpec/DescribeClass:
+  Enabled: false
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 15
+
+RSpec/MessageSpies:
+  Enabled: false
+
+RSpec/VerifiedDoubles:
+  Enabled: false
+
+RSpec/AnyInstance:
+  Enabled: false
+
+RSpec/StubbedMock:
+  Enabled: false
+
+RSpec/IndexedLet:
+  Enabled: false
+
+RSpec/MultipleDescribes:
+  Enabled: false
+
+RSpec/FilePath:
+  Enabled: false
+
+RSpec/SpecFilePathFormat:
+  Enabled: false
+
+Capybara/RSpec/PredicateMatcher:
+  Enabled: false
+
+RSpec/MessageChain:
+  Enabled: false
+
+Lint/EmptyBlock:
+  Exclude:
+    - "spec/**/*"
+
+RSpec/BeforeAfterAll:
+  Enabled: false
+
+RSpec/NoExpectationExample:
+  Enabled: false
+
+RSpec/SubjectStub:
+  Enabled: false
+
+Style/BlockDelimiters:
+  Exclude:
+    - "spec/**/*"
+
+# Security - these are needed for serialization support (pickle-compatible) and revocation stamp evaluation
+# The code has appropriate safeguards and these features are intentional
+Security/MarshalLoad:
+  Exclude:
+    - "lib/rhubarb/utils/serialization.rb"
+    - "lib/rhubarb/concurrency/prefork.rb"
+
+Style/HashLikeCase:
+  Enabled: false
+
+Style/MapIntoArray:
+  Enabled: false
+
+Style/HashEachMethods:
+  Enabled: false
+
+Lint/Void:
+  Exclude:
+    - "lib/rhubarb/utils/collections.rb"
+
+Security/Eval:
+  Exclude:
+    - "lib/rhubarb/worker/revocation.rb"

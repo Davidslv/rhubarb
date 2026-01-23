@@ -89,7 +89,7 @@ module Rhubarb
           @task_id,
           timeout: timeout,
           interval: interval,
-          propagate: propagate
+          propagate: propagate,
         )
 
         # Cache the result
@@ -111,9 +111,7 @@ module Rhubarb
         loop do
           return self if ready?
 
-          if deadline && Time.now > deadline
-            raise ResultTimeoutError.new(@task_id, timeout)
-          end
+          raise ResultTimeoutError.new(@task_id, timeout) if deadline && Time.now > deadline
 
           sleep(interval)
         end
@@ -129,7 +127,7 @@ module Rhubarb
           status: meta["status"],
           result: meta["result"],
           date_done: meta["date_done"],
-          traceback: meta["traceback"]
+          traceback: meta["traceback"],
         }
       end
 

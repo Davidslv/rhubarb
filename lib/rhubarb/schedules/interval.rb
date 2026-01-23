@@ -29,7 +29,7 @@ module Rhubarb
         hours: 3600,
         hour: 3600,
         days: 86_400,
-        day: 86_400
+        day: 86_400,
       }.freeze
 
       attr_reader :every, :unit, :relative
@@ -44,13 +44,11 @@ module Rhubarb
         @unit = unit.to_sym
         @relative = relative
 
-        unless UNITS.key?(@unit)
-          raise ArgumentError, "Unknown unit: #{unit}. Valid units: #{UNITS.keys.join(', ')}"
-        end
+        raise ArgumentError, "Unknown unit: #{unit}. Valid units: #{UNITS.keys.join(", ")}" unless UNITS.key?(@unit)
 
-        if @every <= 0
-          raise ArgumentError, "Interval must be positive, got: #{every}"
-        end
+        return unless @every <= 0
+
+        raise ArgumentError, "Interval must be positive, got: #{every}"
       end
 
       # Create an interval of N seconds.
@@ -108,9 +106,7 @@ module Rhubarb
       # @param last_run_at [Time, nil] when the task last ran
       # @return [Hash] with :is_due and :next_run_in keys
       def remaining_estimate(last_run_at = nil)
-        if last_run_at.nil?
-          return { is_due: true, next_run_in: 0 }
-        end
+        return { is_due: true, next_run_in: 0 } if last_run_at.nil?
 
         elapsed = Time.now - last_run_at
         remaining = total_seconds - elapsed
@@ -127,9 +123,7 @@ module Rhubarb
       # @param last_run_at [Time, nil] when the task last ran
       # @return [Time] next due time
       def find_next_run(last_run_at = nil)
-        if last_run_at.nil?
-          return Time.now
-        end
+        return Time.now if last_run_at.nil?
 
         next_run = last_run_at + total_seconds
         [next_run, Time.now].max
@@ -151,7 +145,7 @@ module Rhubarb
           type: "interval",
           every: @every,
           unit: @unit.to_s,
-          relative: @relative
+          relative: @relative,
         }
       end
 
@@ -164,7 +158,7 @@ module Rhubarb
         new(
           hash[:every],
           hash[:unit]&.to_sym || :seconds,
-          relative: hash[:relative] || false
+          relative: hash[:relative] || false,
         )
       end
 

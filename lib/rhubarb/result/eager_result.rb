@@ -48,9 +48,7 @@ module Rhubarb
       # @param propagate [Boolean] whether to raise exceptions
       # @return [Object] the result
       def get(timeout: nil, propagate: true, **_options)
-        if failed? && propagate && @result.is_a?(Exception)
-          raise @result
-        end
+        raise @result if failed? && propagate && @result.is_a?(Exception)
 
         @result
       end
@@ -69,7 +67,7 @@ module Rhubarb
         {
           task_id: @task_id,
           state: @state,
-          result: @result
+          result: @result,
         }
       end
 

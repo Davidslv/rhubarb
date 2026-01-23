@@ -60,13 +60,9 @@ module Rhubarb
         merged_options = @options.merge(options)
 
         # Add callbacks and errbacks to options
-        if @callbacks.any?
-          merged_options[:link] = @callbacks.map(&:to_h)
-        end
+        merged_options[:link] = @callbacks.map(&:to_h) if @callbacks.any?
 
-        if @errbacks.any?
-          merged_options[:link_error] = @errbacks.map(&:to_h)
-        end
+        merged_options[:link_error] = @errbacks.map(&:to_h) if @errbacks.any?
 
         task = @app.tasks[@task_name]
         raise UnknownTaskError, "Task not registered: #{@task_name}" unless task
@@ -75,7 +71,7 @@ module Rhubarb
           args: merged_args,
           kwargs: merged_kwargs,
           task_id: @id,
-          **merged_options
+          **merged_options,
         )
       end
 
@@ -91,7 +87,7 @@ module Rhubarb
       # @param args [Array] additional positional arguments
       # @param kwargs [Hash] additional keyword arguments
       # @return [Object] the result
-      def apply(args: [], kwargs: {}, **options)
+      def apply(args: [], kwargs: {}, **_options)
         merged_args = resolve_args(args)
         merged_kwargs = @kwargs.merge(kwargs)
 
@@ -167,7 +163,7 @@ module Rhubarb
           kwargs: kwargs || @kwargs.dup,
           app: @app,
           immutable: @immutable,
-          **@options.merge(options)
+          **@options.merge(options),
         )
         sig.id = SecureRandom.uuid # New ID for the clone
         @callbacks.each { |cb| sig.link(cb.clone) }
@@ -221,9 +217,7 @@ module Rhubarb
       # Get the chord size.
       #
       # @return [Integer, nil]
-      def chord_size
-        @chord_size
-      end
+      attr_reader :chord_size
 
       # Flatten this signature (for canvas operations).
       #
@@ -248,7 +242,7 @@ module Rhubarb
           args: @args,
           kwargs: @kwargs,
           options: @options,
-          immutable: @immutable
+          immutable: @immutable,
         }
         hash[:id] = @id if @id
         hash[:callbacks] = @callbacks.map(&:to_h) if @callbacks.any?
@@ -271,7 +265,7 @@ module Rhubarb
           kwargs: hash[:kwargs] || {},
           app: app,
           immutable: hash[:immutable] || false,
-          **(hash[:options] || {})
+          **(hash[:options] || {}),
         )
 
         sig.id = hash[:id] if hash[:id]

@@ -23,9 +23,7 @@ RSpec.describe "Concurrency Pool Stress Tests" do
 
   let(:app) do
     a = instance_double(Rhubarb::Application)
-    allow(a).to receive(:config).and_return({ worker_concurrency: 4 })
-    allow(a).to receive(:tasks).and_return(tasks)
-    allow(a).to receive(:backend).and_return(backend)
+    allow(a).to receive_messages(config: { worker_concurrency: 4 }, tasks: tasks, backend: backend)
     a
   end
 
@@ -52,32 +50,22 @@ RSpec.describe "Concurrency Pool Stress Tests" do
 
   let(:controller) do
     c = instance_double(Rhubarb::Worker::Controller)
-    allow(c).to receive(:app).and_return(app)
-    allow(c).to receive(:state).and_return(state)
-    allow(c).to receive(:tracer).and_return(tracer)
-    allow(c).to receive(:consumer).and_return(consumer)
+    allow(c).to receive_messages(app: app, state: state, tracer: tracer, consumer: consumer)
     c
   end
 
   def make_request(id)
     r = instance_double(Rhubarb::Worker::Request)
-    allow(r).to receive(:task_id).and_return("task-#{id}")
-    allow(r).to receive(:task_name).and_return("my_app.add")
-    allow(r).to receive(:task).and_return(task)
-    allow(r).to receive(:args).and_return([1, 2])
-    allow(r).to receive(:kwargs).and_return({})
-    allow(r).to receive(:to_context).and_return(instance_double(Rhubarb::Task::Context))
-    allow(r).to receive(:to_h).and_return({ task_id: "task-#{id}" })
+    allow(r).to receive_messages(task_id: "task-#{id}", task_name: "my_app.add", task: task, args: [1, 2], kwargs: {}, to_context: instance_double(Rhubarb::Task::Context), to_h: { task_id: "task-#{id}" })
     r
   end
 
   def make_delivery_info(id)
     double("DeliveryInfo-#{id}",
-      delivery_tag: "tag-#{id}",
-      redelivered: false,
-      exchange: "celery",
-      routing_key: "celery"
-    )
+           delivery_tag: "tag-#{id}",
+           redelivered: false,
+           exchange: "celery",
+           routing_key: "celery",)
   end
 
   describe Rhubarb::Concurrency::ThreadPool do
@@ -179,25 +167,25 @@ RSpec.describe "Concurrency Pool Stress Tests" do
 
     let(:real_app) do
       a = instance_double(Rhubarb::Application)
-      allow(a).to receive(:config).and_return({ worker_concurrency: 2 })
-      allow(a).to receive(:tasks).and_return(real_tasks)
-      allow(a).to receive(:backend).and_return(backend)
+      allow(a).to receive_messages(config: { worker_concurrency: 2 }, tasks: real_tasks, backend: backend)
       a
     end
 
     let(:real_controller) do
       c = instance_double(Rhubarb::Worker::Controller)
-      allow(c).to receive(:app).and_return(real_app)
-      allow(c).to receive(:state).and_return(state)
-      allow(c).to receive(:tracer).and_return(tracer)
-      allow(c).to receive(:consumer).and_return(consumer)
+      allow(c).to receive_messages(app: real_app, state: state, tracer: tracer, consumer: consumer)
       c
     end
 
     let(:pool) { described_class.new(real_controller, concurrency: 2) }
 
     before { pool.start }
-    after { pool.stop(timeout: 10) rescue nil }
+
+    after do
+      pool.stop(timeout: 10)
+    rescue StandardError
+      nil
+    end
 
     it "spawns configured number of workers" do
       expect(pool.workers.size).to eq(2)
@@ -245,8 +233,7 @@ RSpec.describe "Pool Graceful Shutdown" do
 
   let(:controller) do
     c = instance_double(Rhubarb::Worker::Controller)
-    allow(c).to receive(:app).and_return(app)
-    allow(c).to receive(:state).and_return(state)
+    allow(c).to receive_messages(app: app, state: state)
     c
   end
 
@@ -273,12 +260,7 @@ RSpec.describe "Pool Graceful Shutdown" do
       allow(controller).to receive_message_chain(:consumer, :channel).and_return(channel)
 
       request = instance_double(Rhubarb::Worker::Request)
-      allow(request).to receive(:task_id).and_return("task-1")
-      allow(request).to receive(:task_name).and_return("slow_task")
-      allow(request).to receive(:task).and_return(task)
-      allow(request).to receive(:args).and_return([])
-      allow(request).to receive(:kwargs).and_return({})
-      allow(request).to receive(:to_context).and_return(instance_double(Rhubarb::Task::Context))
+      allow(request).to receive_messages(task_id: "task-1", task_name: "slow_task", task: task, args: [], kwargs: {}, to_context: instance_double(Rhubarb::Task::Context))
 
       delivery_info = double("DeliveryInfo", delivery_tag: "tag-1")
 

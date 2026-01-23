@@ -15,7 +15,7 @@ module Rhubarb
     #
     class Blueprint
       # States for the blueprint
-      STATES = %i[initializing starting running closing terminated].freeze
+      STATES = [:initializing, :starting, :running, :closing, :terminated].freeze
 
       attr_reader :name, :state, :steps, :graph
 
@@ -145,7 +145,7 @@ module Rhubarb
       # Iterate over steps in order.
       #
       # @yield [Step] each step
-      def each(&block)
+      def each
         order.each do |step_name|
           step = @steps[step_name]
           yield step if step

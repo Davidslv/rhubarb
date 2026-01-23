@@ -6,22 +6,22 @@ require "socket"
 module Rhubarb
   module Events
     # Event types for task lifecycle
-    TASK_EVENTS = %i[
-      task_sent
-      task_received
-      task_started
-      task_succeeded
-      task_failed
-      task_rejected
-      task_revoked
-      task_retried
+    TASK_EVENTS = [
+      :task_sent,
+      :task_received,
+      :task_started,
+      :task_succeeded,
+      :task_failed,
+      :task_rejected,
+      :task_revoked,
+      :task_retried,
     ].freeze
 
     # Event types for workers
-    WORKER_EVENTS = %i[
-      worker_online
-      worker_heartbeat
-      worker_offline
+    WORKER_EVENTS = [
+      :worker_online,
+      :worker_heartbeat,
+      :worker_offline,
     ].freeze
 
     # All event types
@@ -45,7 +45,11 @@ module Rhubarb
       def initialize(app: nil, enabled: true)
         @app = app || Rhubarb.app
         @enabled = enabled
-        @hostname = Socket.gethostname rescue "localhost"
+        @hostname = begin
+          Socket.gethostname
+        rescue StandardError
+          "localhost"
+        end
         @pid = Process.pid
         @clock = 0
         @mutex = Mutex.new
@@ -98,85 +102,77 @@ module Rhubarb
       # Send task-sent event.
       def task_sent(task_id:, name:, args: nil, kwargs: nil, **options)
         send_task_event(:task_sent,
-          task_id: task_id,
-          name: name,
-          args: args,
-          kwargs: kwargs,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        args: args,
+                        kwargs: kwargs,
+                        **options,)
       end
 
       # Send task-received event.
       def task_received(task_id:, name:, args: nil, kwargs: nil, **options)
         send_task_event(:task_received,
-          task_id: task_id,
-          name: name,
-          args: args,
-          kwargs: kwargs,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        args: args,
+                        kwargs: kwargs,
+                        **options,)
       end
 
       # Send task-started event.
       def task_started(task_id:, name:, **options)
         send_task_event(:task_started,
-          task_id: task_id,
-          name: name,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        **options,)
       end
 
       # Send task-succeeded event.
       def task_succeeded(task_id:, name:, result: nil, runtime: nil, **options)
         send_task_event(:task_succeeded,
-          task_id: task_id,
-          name: name,
-          result: result,
-          runtime: runtime,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        result: result,
+                        runtime: runtime,
+                        **options,)
       end
 
       # Send task-failed event.
       def task_failed(task_id:, name:, exception:, traceback: nil, **options)
         send_task_event(:task_failed,
-          task_id: task_id,
-          name: name,
-          exception: exception.class.name,
-          traceback: traceback || exception.backtrace&.first(10)&.join("\n"),
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        exception: exception.class.name,
+                        traceback: traceback || exception.backtrace&.first(10)&.join("\n"),
+                        **options,)
       end
 
       # Send task-rejected event.
       def task_rejected(task_id:, name:, requeue: false, **options)
         send_task_event(:task_rejected,
-          task_id: task_id,
-          name: name,
-          requeue: requeue,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        requeue: requeue,
+                        **options,)
       end
 
       # Send task-revoked event.
       def task_revoked(task_id:, name:, terminated: false, signum: nil, **options)
         send_task_event(:task_revoked,
-          task_id: task_id,
-          name: name,
-          terminated: terminated,
-          signum: signum,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        terminated: terminated,
+                        signum: signum,
+                        **options,)
       end
 
       # Send task-retried event.
       def task_retried(task_id:, name:, exception:, **options)
         send_task_event(:task_retried,
-          task_id: task_id,
-          name: name,
-          exception: exception.class.name,
-          **options
-        )
+                        task_id: task_id,
+                        name: name,
+                        exception: exception.class.name,
+                        **options,)
       end
 
       # Send a worker event.
@@ -198,11 +194,10 @@ module Rhubarb
       # Send worker-heartbeat event.
       def worker_heartbeat(freq: 2.0, active: 0, processed: 0, **options)
         send_worker_event(:worker_heartbeat,
-          freq: freq,
-          active: active,
-          processed: processed,
-          **options
-        )
+                          freq: freq,
+                          active: active,
+                          processed: processed,
+                          **options,)
       end
 
       # Send worker-offline event.
@@ -265,7 +260,7 @@ module Rhubarb
           clock: tick,
           utcoffset: utc_offset,
           timestamp: Time.now.to_f,
-          local_received: Time.now.to_f
+          local_received: Time.now.to_f,
         }.merge(kwargs.compact)
       end
 
@@ -280,7 +275,7 @@ module Rhubarb
           timestamp: Time.now.to_f,
           sw_ident: "rhubarb",
           sw_ver: Rhubarb::VERSION,
-          sw_sys: RUBY_PLATFORM
+          sw_sys: RUBY_PLATFORM,
         }.merge(kwargs.compact)
       end
 
@@ -364,9 +359,7 @@ module Rhubarb
       end
 
       # Set the global event dispatcher.
-      def dispatcher=(disp)
-        @dispatcher = disp
-      end
+      attr_writer :dispatcher
 
       # Shortcut to send task event.
       def send(event_type, **kwargs)

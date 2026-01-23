@@ -3,8 +3,7 @@
 RSpec.describe Rhubarb::Beat::BeatService do
   let(:app) do
     instance_double(Rhubarb::Application).tap do |a|
-      allow(a).to receive(:tasks).and_return(tasks)
-      allow(a).to receive(:backend).and_return(backend)
+      allow(a).to receive_messages(tasks: tasks, backend: backend)
     end
   end
 
@@ -27,8 +26,7 @@ RSpec.describe Rhubarb::Beat::BeatService do
   end
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
   end
 
   describe "#initialize" do
@@ -87,8 +85,8 @@ RSpec.describe Rhubarb::Beat::BeatService do
       config = {
         "check-inventory" => {
           task: "inventory.check",
-          schedule: { type: "interval", every: 30, unit: "minutes" }
-        }
+          schedule: { type: "interval", every: 30, unit: "minutes" },
+        },
       }
 
       service.load_schedule(config)

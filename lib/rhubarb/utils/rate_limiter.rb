@@ -34,7 +34,7 @@ module Rhubarb
         "h" => 3600.0,
         "hour" => 3600.0,
         "d" => 86_400.0,
-        "day" => 86_400.0
+        "day" => 86_400.0,
       }.freeze
 
       attr_reader :rate, :capacity, :fill_rate
@@ -50,12 +50,12 @@ module Rhubarb
         @rate_spec = rate
         @enabled = !rate.nil?
 
-        if @enabled
-          @fill_rate, @capacity = parse_rate(rate, capacity)
-          @tokens = @capacity.to_f
-          @last_update = Time.now
-          @mutex = Mutex.new
-        end
+        return unless @enabled
+
+        @fill_rate, @capacity = parse_rate(rate, capacity)
+        @tokens = @capacity.to_f
+        @last_update = Time.now
+        @mutex = Mutex.new
       end
 
       # Check if rate limiting is enabled.
@@ -174,7 +174,7 @@ module Rhubarb
             fill_rate: @fill_rate,
             capacity: @capacity,
             available: @tokens,
-            utilization: 1.0 - (@tokens / @capacity)
+            utilization: 1.0 - (@tokens / @capacity),
           }
         end
       end

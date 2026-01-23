@@ -13,7 +13,7 @@ module Rhubarb
       self.is_async = false
       self.uses_greenlets = false
 
-      def initialize(controller, **options)
+      def initialize(controller, **_options)
         super(controller, concurrency: 1)
         @active = false
       end

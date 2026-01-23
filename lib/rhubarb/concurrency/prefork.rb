@@ -74,7 +74,7 @@ module Rhubarb
           args: request.args,
           kwargs: request.kwargs,
           delivery_info: serialize_delivery_info(delivery_info),
-          request_data: request.to_h
+          request_data: request.to_h,
         }
 
         @controller.state.reserved_requests.add(request)
@@ -110,7 +110,7 @@ module Rhubarb
           workers: @workers.size,
           available: available_count,
           pending: @pending_tasks.size,
-          max_tasks_per_child: @max_tasks_per_child
+          max_tasks_per_child: @max_tasks_per_child,
         )
       end
 
@@ -213,13 +213,16 @@ module Rhubarb
 
             if worker.nil?
               # Pool is shutting down, re-queue task
-              @pending_tasks.push(task_entry) rescue nil
+              begin
+                @pending_tasks.push(task_entry)
+              rescue StandardError
+                nil
+              end
               break
             end
 
             # Dispatch task to worker
             dispatch_task(worker, task_data, request, delivery_info)
-
           rescue StandardError => e
             Rhubarb.logger&.error { "Supervisor error: #{e.message}\n#{e.backtrace&.first(5)&.join("\n")}" }
           end
@@ -257,9 +260,7 @@ module Rhubarb
             next unless worker.busy
 
             # Check if worker has sent a result (non-blocking read)
-            if ready_to_read?(worker.read_pipe)
-              process_worker_result(worker)
-            end
+            process_worker_result(worker) if ready_to_read?(worker.read_pipe)
           end
         end
       end
@@ -268,7 +269,7 @@ module Rhubarb
       def ready_to_read?(pipe)
         return false if pipe.nil? || pipe.closed?
 
-        IO.select([pipe], nil, nil, 0)
+        pipe.wait_readable(0)
       end
 
       # Dispatch a task to a worker.
@@ -280,7 +281,7 @@ module Rhubarb
         # Send task to worker
         message = {
           type: MessageType::TASK,
-          data: task_data
+          data: task_data,
         }
 
         begin
@@ -321,9 +322,7 @@ module Rhubarb
         worker.mark_idle
 
         # Check if worker needs recycling
-        if @max_tasks_per_child && worker.task_count >= @max_tasks_per_child
-          recycle_worker(worker)
-        end
+        recycle_worker(worker) if @max_tasks_per_child && worker.task_count >= @max_tasks_per_child
 
         # Log result
         case message[:type]
@@ -332,7 +331,6 @@ module Rhubarb
         when MessageType::ERROR
           Rhubarb.logger&.warn { "Task #{task_id} failed: #{message[:error]}" }
         end
-
       rescue StandardError => e
         Rhubarb.logger&.error { "Error processing worker result: #{e.message}" }
       end
@@ -383,7 +381,7 @@ module Rhubarb
           read_pipe: parent_read,
           write_pipe: parent_write,
           busy: false,
-          task_count: 0
+          task_count: 0,
         )
 
         @workers << worker
@@ -415,8 +413,16 @@ module Rhubarb
         warn "Worker #{Process.pid} error: #{e.message}"
         exit(1)
       ensure
-        read_pipe.close rescue nil
-        write_pipe.close rescue nil
+        begin
+          read_pipe.close
+        rescue StandardError
+          nil
+        end
+        begin
+          write_pipe.close
+        rescue StandardError
+          nil
+        end
         exit(0)
       end
 
@@ -444,7 +450,7 @@ module Rhubarb
           return {
             type: MessageType::ERROR,
             task_id: task_id,
-            error: "Task not registered: #{task_name}"
+            error: "Task not registered: #{task_name}",
           }
         end
 
@@ -456,7 +462,7 @@ module Rhubarb
           args: args,
           kwargs: kwargs,
           retries: request_data[:retries] || 0,
-          hostname: request_data[:hostname] || Socket.gethostname
+          hostname: request_data[:hostname] || Socket.gethostname,
         )
 
         # Execute the task
@@ -475,14 +481,14 @@ module Rhubarb
           {
             type: MessageType::RESULT,
             task_id: task_id,
-            result: result
+            result: result,
           }
         rescue Retry => e
           {
             type: MessageType::ERROR,
             task_id: task_id,
             error: "Retry: #{e.message}",
-            retry: true
+            retry: true,
           }
         rescue Reject => e
           {
@@ -490,14 +496,14 @@ module Rhubarb
             task_id: task_id,
             error: "Rejected: #{e.message}",
             rejected: true,
-            requeue: e.requeue
+            requeue: e.requeue,
           }
         rescue Ignore
           {
             type: MessageType::RESULT,
             task_id: task_id,
             result: nil,
-            ignored: true
+            ignored: true,
           }
         rescue StandardError => e
           store_error(task_id, e, task)
@@ -507,7 +513,7 @@ module Rhubarb
             task_id: task_id,
             error: e.message,
             error_class: e.class.name,
-            backtrace: e.backtrace&.first(10)
+            backtrace: e.backtrace&.first(10),
           }
         ensure
           task.pop_request
@@ -534,10 +540,10 @@ module Rhubarb
         return unless backend
 
         backend.store_result(task_id, {
-          exc_type: error.class.name,
-          exc_message: error.message,
-          exc_traceback: error.backtrace&.join("\n")
-        }, "FAILURE")
+                               exc_type: error.class.name,
+                               exc_message: error.message,
+                               exc_traceback: error.backtrace&.join("\n"),
+                             }, "FAILURE",)
       rescue StandardError => e
         Rhubarb.logger&.warn { "Failed to store error: #{e.message}" }
       end
@@ -577,8 +583,16 @@ module Rhubarb
 
           if Time.now > deadline
             # Force kill
-            Process.kill("KILL", worker.pid) rescue nil
-            Process.waitpid(worker.pid) rescue nil
+            begin
+              Process.kill("KILL", worker.pid)
+            rescue StandardError
+              nil
+            end
+            begin
+              Process.waitpid(worker.pid)
+            rescue StandardError
+              nil
+            end
             break
           end
 
@@ -586,12 +600,28 @@ module Rhubarb
         end
 
         # Close pipes
-        worker.read_pipe&.close rescue nil
-        worker.write_pipe&.close rescue nil
+        begin
+          worker.read_pipe&.close
+        rescue StandardError
+          nil
+        end
+        begin
+          worker.write_pipe&.close
+        rescue StandardError
+          nil
+        end
       rescue Errno::ECHILD, Errno::ESRCH
         # Process already gone - close pipes anyway
-        worker.read_pipe&.close rescue nil
-        worker.write_pipe&.close rescue nil
+        begin
+          worker.read_pipe&.close
+        rescue StandardError
+          nil
+        end
+        begin
+          worker.write_pipe&.close
+        rescue StandardError
+          nil
+        end
       end
 
       # Recycle a worker (terminate and spawn new one).
@@ -612,7 +642,7 @@ module Rhubarb
           delivery_tag: delivery_info.delivery_tag,
           redelivered: delivery_info.redelivered,
           exchange: delivery_info.exchange,
-          routing_key: delivery_info.routing_key
+          routing_key: delivery_info.routing_key,
         }
       end
 

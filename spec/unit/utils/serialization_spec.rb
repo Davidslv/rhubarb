@@ -22,8 +22,8 @@ RSpec.describe Rhubarb::Utils::Serialization do
       it "round-trips nested structures" do
         data = {
           "nested" => {
-            "array" => [1, 2, { "deep" => true }]
-          }
+            "array" => [1, 2, { "deep" => true }],
+          },
         }
         encoded = described_class.encode(data, serializer: :json)
         decoded = described_class.decode(encoded, serializer: :json)

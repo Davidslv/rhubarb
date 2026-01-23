@@ -72,7 +72,7 @@ RSpec.describe Rhubarb::Schedules::Crontab do
         hour: now.hour,
         day_of_week: now.wday,
         day_of_month: now.day,
-        month_of_year: now.month
+        month_of_year: now.month,
       )
       expect(crontab.is_due?(now)).to be true
     end

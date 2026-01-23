@@ -68,7 +68,7 @@ module Rhubarb
       # @param args [Array] additional args to pass to the first task
       # @param kwargs [Hash] additional kwargs to pass to the first task
       # @return [Object] the result of the last task
-      def apply(args: [], kwargs: {}, **options)
+      def apply(args: [], kwargs: {}, **_options)
         return nil if @tasks.empty?
 
         result = nil
@@ -185,7 +185,7 @@ module Rhubarb
       def to_h
         {
           chain: @tasks.map(&:to_h),
-          id: @id
+          id: @id,
         }
       end
 

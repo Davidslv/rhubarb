@@ -10,7 +10,7 @@ RSpec.describe Rhubarb::AMQP do
       task_default_routing_key: "celery",
       task_serializer: :json,
       broker_connection_timeout: 10,
-      broker_transport_options: { pool_size: 5 }
+      broker_transport_options: { pool_size: 5 },
     }
   end
 
@@ -53,7 +53,7 @@ RSpec.describe Rhubarb::AMQP do
         "my_app.add",
         task_id: "task-123",
         args: [1, 2],
-        kwargs: { x: 10 }
+        kwargs: { x: 10 },
       )
 
       expect(message).to be_a(Rhubarb::TaskMessage)
@@ -92,7 +92,7 @@ RSpec.describe Rhubarb::AMQP do
         "my_app.add",
         task_id: "task-123",
         chain: [{ "task" => "my_app.multiply" }],
-        chord: { "task" => "my_app.sum" }
+        chord: { "task" => "my_app.sum" },
       )
 
       embed = message.body[2]
@@ -189,8 +189,7 @@ RSpec.describe Rhubarb::AMQP do
 
   describe "#declare_task_queue" do
     before do
-      allow(mock_channel).to receive(:direct).and_return(mock_exchange)
-      allow(mock_channel).to receive(:queue).and_return(mock_queue)
+      allow(mock_channel).to receive_messages(direct: mock_exchange, queue: mock_queue)
       allow(mock_queue).to receive(:bind)
     end
 
@@ -249,7 +248,7 @@ RSpec.describe Rhubarb::TaskMessage do
         properties: { content_type: "application/json" },
         body: [[1, 2], {}, {}],
         task_id: "task-123",
-        task_name: "my_app.add"
+        task_name: "my_app.add",
       )
 
       expect(message.headers).to eq({ "task" => "add" })
@@ -265,7 +264,7 @@ RSpec.describe Rhubarb::TaskMessage do
         properties: { content_type: "application/json" },
         body: [[1, 2], {}, {}],
         task_id: "task-123",
-        task_name: "my_app.add"
+        task_name: "my_app.add",
       )
 
       hash = message.to_h
@@ -301,7 +300,7 @@ RSpec.describe Rhubarb::MessageProtocol do
           "task" => "my_app.add",
           "id" => "task-123",
           "retries" => 0,
-          "root_id" => "root-456"
+          "root_id" => "root-456",
         }
       end
 
@@ -343,7 +342,7 @@ RSpec.describe Rhubarb::MessageProtocol do
           "task" => "my_app.add",
           "id" => "task-123",
           "args" => [1, 2],
-          "kwargs" => { "x" => 10 }
+          "kwargs" => { "x" => 10 },
         }
       end
       let(:properties) { {} }

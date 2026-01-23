@@ -70,7 +70,7 @@ module Rhubarb
         task_id: task_id,
         args: args,
         kwargs: kwargs,
-        **options
+        **options,
       )
 
       publish_message(message, **options)
@@ -87,7 +87,7 @@ module Rhubarb
     # @param options [Hash] additional options
     # @return [TaskMessage]
     def create_task_message(task_name, task_id:, args: [], kwargs: {}, **options)
-      now = Time.now.utc
+      Time.now.utc
 
       # Protocol v2 headers
       headers = {
@@ -106,7 +106,7 @@ module Rhubarb
         "argsrepr" => args.inspect,
         "kwargsrepr" => kwargs.inspect,
         "origin" => origin_name,
-        "ignore_result" => options[:ignore_result] || false
+        "ignore_result" => options[:ignore_result] || false,
       }.compact
 
       # Add custom headers
@@ -117,7 +117,7 @@ module Rhubarb
         "callbacks" => options[:callbacks],
         "errbacks" => options[:errbacks],
         "chain" => options[:chain],
-        "chord" => options[:chord]
+        "chord" => options[:chord],
       }.compact
 
       body = [args, kwargs, embed.empty? ? {} : embed]
@@ -130,7 +130,7 @@ module Rhubarb
         reply_to: options[:reply_to],
         priority: options[:priority],
         delivery_mode: options[:delivery_mode] || DEFAULT_DELIVERY_MODE,
-        headers: headers
+        headers: headers,
       }.compact
 
       TaskMessage.new(
@@ -138,7 +138,7 @@ module Rhubarb
         properties: properties,
         body: body,
         task_id: task_id,
-        task_name: task_name
+        task_name: task_name,
       )
     end
 
@@ -158,7 +158,7 @@ module Rhubarb
         exchange.publish(
           serialized_body,
           routing_key: routing_key,
-          **message.properties
+          **message.properties,
         )
       end
 
@@ -167,7 +167,7 @@ module Rhubarb
         self,
         body: message.body,
         exchange: exchange_name,
-        routing_key: routing_key
+        routing_key: routing_key,
       )
     end
 
@@ -199,7 +199,7 @@ module Rhubarb
         recovery_attempts: app.config[:broker_connection_max_retries] || 100,
         recovery_interval: 1.0,
         heartbeat: app.config[:broker_heartbeat] || 120,
-        connection_timeout: app.config[:broker_connection_timeout] || 4.0
+        connection_timeout: app.config[:broker_connection_timeout] || 4.0,
       }
 
       # Bunny can parse AMQP URLs directly
@@ -244,7 +244,11 @@ module Rhubarb
     end
 
     def origin_name
-      "ruby@#{Socket.gethostname rescue 'unknown'}"
+      "ruby@#{begin
+        Socket.gethostname
+      rescue StandardError
+        "unknown"
+      end}"
     end
   end
 
@@ -267,7 +271,7 @@ module Rhubarb
       {
         headers: @headers,
         properties: @properties,
-        body: @body
+        body: @body,
       }
     end
   end
@@ -283,7 +287,7 @@ module Rhubarb
       # @param headers [Hash] message headers
       # @param body [Object] message body
       # @return [Integer] protocol version
-      def detect_version(headers, body)
+      def detect_version(headers, _body)
         # Protocol v2 has task info in headers
         return PROTOCOL_V2 if headers&.key?("task")
 
@@ -333,7 +337,7 @@ module Rhubarb
           timelimit: headers["timelimit"],
           reply_to: properties[:reply_to],
           correlation_id: properties[:correlation_id],
-          headers: headers
+          headers: headers,
         }
       end
 
@@ -354,7 +358,7 @@ module Rhubarb
           timelimit: body["timelimit"],
           reply_to: properties[:reply_to],
           correlation_id: properties[:correlation_id],
-          headers: {}
+          headers: {},
         }
       end
 

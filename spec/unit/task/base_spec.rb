@@ -9,7 +9,7 @@ RSpec.describe Rhubarb::Task::Base do
     # Create a fresh class for each test
     stub_const("TestTasks", Class.new do
       include Rhubarb::Task::Base
-    end)
+    end,)
     TestTasks.rhubarb_app = test_app
   end
 
@@ -166,7 +166,7 @@ RSpec.describe Rhubarb::Task::Context do
       context = described_class.new(
         task_id: "child123",
         task_name: "tasks.add",
-        root_id: "parent123"
+        root_id: "parent123",
       )
 
       expect(context.is_root?).to be false
@@ -178,7 +178,7 @@ RSpec.describe Rhubarb::Task::Context do
       parent = described_class.new(
         task_id: "parent123",
         task_name: "tasks.parent",
-        headers: { "correlation_id" => "xyz" }
+        headers: { "correlation_id" => "xyz" },
       )
 
       child = parent.child(task_id: "child456", task_name: "tasks.child")
@@ -197,7 +197,7 @@ RSpec.describe Rhubarb::Task::Context do
         task_id: "abc123",
         task_name: "tasks.add",
         args: [1, 2],
-        kwargs: { key: "value" }
+        kwargs: { key: "value" },
       )
 
       hash = context.to_h
@@ -234,21 +234,21 @@ RSpec.describe Rhubarb::Task::Options do
 
   describe ".validate!" do
     it "raises for invalid max_retries" do
-      expect {
+      expect do
         described_class.validate!(max_retries: "not a number")
-      }.to raise_error(Rhubarb::ConfigurationError)
+      end.to raise_error(Rhubarb::ConfigurationError)
     end
 
     it "raises when soft_time_limit > time_limit" do
-      expect {
+      expect do
         described_class.validate!(soft_time_limit: 60, time_limit: 30)
-      }.to raise_error(Rhubarb::ConfigurationError)
+      end.to raise_error(Rhubarb::ConfigurationError)
     end
 
     it "raises for invalid rate_limit format" do
-      expect {
+      expect do
         described_class.validate!(rate_limit: "invalid")
-      }.to raise_error(Rhubarb::ConfigurationError)
+      end.to raise_error(Rhubarb::ConfigurationError)
     end
 
     it "accepts valid options" do
@@ -256,7 +256,7 @@ RSpec.describe Rhubarb::Task::Options do
         max_retries: 3,
         rate_limit: "10/m",
         time_limit: 60,
-        soft_time_limit: 30
+        soft_time_limit: 30,
       )
 
       expect(result[:max_retries]).to eq(3)

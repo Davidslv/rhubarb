@@ -11,7 +11,7 @@ module Rhubarb
       SERIALIZERS = {
         json: :JsonSerializer,
         msgpack: :MsgpackSerializer,
-        marshal: :MarshalSerializer
+        marshal: :MarshalSerializer,
       }.freeze
 
       DEFAULT_SERIALIZER = :json
@@ -97,7 +97,7 @@ module Rhubarb
               "__exception__" => true,
               "type" => exc.class.name,
               "message" => exc.message,
-              "backtrace" => exc.backtrace&.first(20)
+              "backtrace" => exc.backtrace&.first(20),
             }
           end
 

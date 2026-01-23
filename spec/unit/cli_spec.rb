@@ -6,10 +6,7 @@ RSpec.describe Rhubarb::CLI::Main do
   let(:cli) { described_class.new }
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(
-      instance_double(Rhubarb::Application, config: double(to_h: {}))
-    )
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: instance_double(Rhubarb::Application, config: double(to_h: {})), logger: nil)
     allow(Rhubarb).to receive(:configure).and_yield(double.as_null_object)
   end
 
@@ -181,14 +178,14 @@ RSpec.describe Rhubarb::CLI::Main do
       let(:cli_with_options) do
         cli = described_class.new
         cli.instance_variable_set(:@options, {
-          concurrency: 4,
-          pool: "prefork",
-          queues: "high,low,default",
-          hostname: "worker1",
-          prefetch_multiplier: 2,
-          max_tasks_per_child: 100,
-          autoscale: "8,2"
-        })
+                                    concurrency: 4,
+                                    pool: "prefork",
+                                    queues: "high,low,default",
+                                    hostname: "worker1",
+                                    prefetch_multiplier: 2,
+                                    max_tasks_per_child: 100,
+                                    autoscale: "8,2",
+                                  })
         cli
       end
 
@@ -223,10 +220,10 @@ RSpec.describe Rhubarb::CLI::Main do
       let(:cli_with_options) do
         cli = described_class.new
         cli.instance_variable_set(:@options, {
-          schedule: "config/schedule.yml",
-          schedule_filename: "var/beat-state.json",
-          max_interval: 60
-        })
+                                    schedule: "config/schedule.yml",
+                                    schedule_filename: "var/beat-state.json",
+                                    max_interval: 60,
+                                  })
         cli
       end
 
@@ -242,11 +239,11 @@ RSpec.describe Rhubarb::CLI::Main do
       let(:cli_with_options) do
         cli = described_class.new
         cli.instance_variable_set(:@options, {
-          countdown: 30,
-          queue: "high",
-          priority: 1,
-          expires: 3600
-        })
+                                    countdown: 30,
+                                    queue: "high",
+                                    priority: 1,
+                                    expires: 3600,
+                                  })
         cli
       end
 

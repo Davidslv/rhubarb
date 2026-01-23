@@ -198,7 +198,7 @@ RSpec.describe Rhubarb::Schedules::Interval do
       intervals = [
         described_class.new(1, :hours),
         described_class.new(30, :seconds),
-        described_class.new(5, :minutes)
+        described_class.new(5, :minutes),
       ]
       sorted = intervals.sort
       expect(sorted.map(&:total_seconds)).to eq([30, 300, 3600])

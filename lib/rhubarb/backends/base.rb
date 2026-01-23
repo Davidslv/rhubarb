@@ -63,7 +63,7 @@ module Rhubarb
           "result" => result,
           "traceback" => traceback,
           "children" => [],
-          "date_done" => Time.now.utc.iso8601
+          "date_done" => Time.now.utc.iso8601,
         }
 
         if request && app.config[:result_extended]
@@ -105,7 +105,7 @@ module Rhubarb
           prepare_exception(exc),
           FAILURE,
           traceback: traceback,
-          request: request
+          request: request,
         )
       end
 
@@ -119,7 +119,7 @@ module Rhubarb
           prepare_exception(exc),
           RETRY,
           traceback: traceback,
-          request: request
+          request: request,
         )
       end
 
@@ -194,9 +194,7 @@ module Rhubarb
             return result
           end
 
-          if deadline && Time.now > deadline
-            raise ResultTimeoutError.new(task_id, timeout)
-          end
+          raise ResultTimeoutError.new(task_id, timeout) if deadline && Time.now > deadline
 
           sleep(interval)
         end
@@ -281,7 +279,7 @@ module Rhubarb
         {
           "exc_type" => exc.class.name,
           "exc_message" => exc.message,
-          "exc_module" => exc.class.name.split("::")[0..-2].join("::")
+          "exc_module" => exc.class.name.split("::")[0..-2].join("::"),
         }
       end
 

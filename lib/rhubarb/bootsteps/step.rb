@@ -30,7 +30,7 @@ module Rhubarb
           if value
             @name = value.to_s
           else
-            @name ||= self.to_s.split("::").last.downcase
+            @name ||= to_s.split("::").last.downcase
           end
         end
 
@@ -59,7 +59,7 @@ module Rhubarb
         #
         # @param parent [Object] the parent object
         # @return [Boolean]
-        def enabled?(parent)
+        def enabled?(_parent)
           true
         end
 
@@ -81,7 +81,7 @@ module Rhubarb
         #
         # @param parent [Object] the parent object
         # @return [Step]
-        def create(parent)
+        def create(_parent)
           new
         end
 
@@ -104,7 +104,7 @@ module Rhubarb
       # Override in subclasses.
       #
       # @param parent [Object] the parent object (usually the controller)
-      def start(parent)
+      def start(_parent)
         @started = true
       end
 
@@ -112,7 +112,7 @@ module Rhubarb
       # Override in subclasses.
       #
       # @param parent [Object] the parent object
-      def stop(parent)
+      def stop(_parent)
         @started = false
       end
 
@@ -146,7 +146,7 @@ module Rhubarb
         {
           name: name,
           requires: requires,
-          started: started?
+          started: started?,
         }
       end
 

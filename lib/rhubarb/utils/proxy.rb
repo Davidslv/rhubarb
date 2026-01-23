@@ -39,8 +39,8 @@ module Rhubarb
         __evaluate__
       end
 
-      def method_missing(method, *args, **kwargs, &block)
-        __evaluate__.__send__(method, *args, **kwargs, &block)
+      def method_missing(method, ...)
+        __evaluate__.__send__(method, ...)
       end
 
       def respond_to_missing?(method, include_private = false)
@@ -56,7 +56,7 @@ module Rhubarb
       end
 
       def kind_of?(klass)
-        __evaluate__.kind_of?(klass)
+        __evaluate__.is_a?(klass)
       end
 
       def instance_of?(klass)

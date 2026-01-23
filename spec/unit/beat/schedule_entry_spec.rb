@@ -16,7 +16,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: Rhubarb::Schedules::Interval.new(30)
+        schedule: Rhubarb::Schedules::Interval.new(30),
       )
 
       expect(entry.name).to eq("test-task")
@@ -30,7 +30,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         task: "my_app.task",
         schedule: 30,
         args: [1, 2],
-        kwargs: { x: 10 }
+        kwargs: { x: 10 },
       )
 
       expect(entry.args).to eq([1, 2])
@@ -41,7 +41,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 60
+        schedule: 60,
       )
 
       expect(entry.schedule).to be_a(Rhubarb::Schedules::Interval)
@@ -52,7 +52,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
 
       expect(entry.enabled?).to be true
@@ -63,7 +63,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         name: "test-task",
         task: "my_app.task",
         schedule: 30,
-        enabled: false
+        enabled: false,
       )
 
       expect(entry.enabled?).to be false
@@ -75,7 +75,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
     end
 
@@ -96,7 +96,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: Rhubarb::Schedules::Interval.new(30)
+        schedule: Rhubarb::Schedules::Interval.new(30),
       )
 
       expect(entry.is_due?).to be true
@@ -107,7 +107,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         name: "test-task",
         task: "my_app.task",
         schedule: Rhubarb::Schedules::Interval.new(30),
-        enabled: false
+        enabled: false,
       )
 
       expect(entry.is_due?).to be false
@@ -118,7 +118,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         name: "test-task",
         task: "my_app.task",
         schedule: Rhubarb::Schedules::Interval.new(30),
-        last_run_at: Time.now - 10
+        last_run_at: Time.now - 10,
       )
 
       expect(entry.is_due?).to be false
@@ -130,7 +130,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: Rhubarb::Schedules::Interval.new(30)
+        schedule: Rhubarb::Schedules::Interval.new(30),
       )
 
       result = entry.remaining_estimate
@@ -144,7 +144,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
 
       before_run = entry.last_run_at
@@ -157,7 +157,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
 
       expect(entry.total_run_count).to eq(0)
@@ -171,7 +171,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
 
       custom_time = Time.now - 100
@@ -187,7 +187,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         task: "my_app.add",
         schedule: 30,
         args: [1, 2],
-        kwargs: { x: 10 }
+        kwargs: { x: 10 },
       )
 
       sig = entry.to_signature(app: app)
@@ -205,7 +205,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         task: "my_app.task",
         schedule: Rhubarb::Schedules::Interval.new(5, :minutes),
         args: [1, 2],
-        kwargs: { x: 10 }
+        kwargs: { x: 10 },
       )
       entry.record_run!
 
@@ -231,7 +231,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
         args: [1, 2],
         kwargs: { x: 10 },
         enabled: true,
-        total_run_count: 5
+        total_run_count: 5,
       }
 
       entry = described_class.from_h(hash)
@@ -248,7 +248,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       hash = {
         "name" => "test-task",
         "task" => "my_app.task",
-        "schedule" => { "type" => "crontab", "minute" => "30", "hour" => "9" }
+        "schedule" => { "type" => "crontab", "minute" => "30", "hour" => "9" },
       }
 
       entry = described_class.from_h(hash)
@@ -277,7 +277,7 @@ RSpec.describe Rhubarb::Beat::ScheduleEntry do
       entry = described_class.new(
         name: "test-task",
         task: "my_app.task",
-        schedule: 30
+        schedule: 30,
       )
 
       str = entry.to_s

@@ -100,7 +100,7 @@ module Rhubarb
       # @raise [StandardError] if any receiver raises
       def send!(sender, **kwargs)
         responses = send(sender, **kwargs)
-        responses.each do |_receiver, response|
+        responses.each do |_, response|
           raise response if response.is_a?(Exception)
         end
         responses
@@ -140,48 +140,48 @@ module Rhubarb
     module TaskSignals
       # Sent before a task message is published
       BEFORE_TASK_PUBLISH = Signal.new(:before_task_publish,
-                                       providing_args: %i[body exchange routing_key headers properties
-                                                          declare retry_policy])
+                                       providing_args: [:body, :exchange, :routing_key, :headers, :properties,
+                                                        :declare, :retry_policy,],)
 
       # Sent after a task message is published
       AFTER_TASK_PUBLISH = Signal.new(:after_task_publish,
-                                      providing_args: %i[body exchange routing_key])
+                                      providing_args: [:body, :exchange, :routing_key],)
 
       # Sent when a task is received by a worker
       TASK_RECEIVED = Signal.new(:task_received,
-                                 providing_args: %i[request])
+                                 providing_args: [:request],)
 
       # Sent before a task is executed
       TASK_PRERUN = Signal.new(:task_prerun,
-                               providing_args: %i[task_id task args kwargs])
+                               providing_args: [:task_id, :task, :args, :kwargs],)
 
       # Sent after a task is executed
       TASK_POSTRUN = Signal.new(:task_postrun,
-                                providing_args: %i[task_id task args kwargs retval state])
+                                providing_args: [:task_id, :task, :args, :kwargs, :retval, :state],)
 
       # Sent when a task succeeds
       TASK_SUCCESS = Signal.new(:task_success,
-                                providing_args: %i[result])
+                                providing_args: [:result],)
 
       # Sent when a task fails
       TASK_FAILURE = Signal.new(:task_failure,
-                                providing_args: %i[task_id exception args kwargs traceback einfo])
+                                providing_args: [:task_id, :exception, :args, :kwargs, :traceback, :einfo],)
 
       # Sent when a task is retried
       TASK_RETRY = Signal.new(:task_retry,
-                              providing_args: %i[request reason einfo])
+                              providing_args: [:request, :reason, :einfo],)
 
       # Sent when a task is revoked
       TASK_REVOKED = Signal.new(:task_revoked,
-                                providing_args: %i[request terminated signum expired])
+                                providing_args: [:request, :terminated, :signum, :expired],)
 
       # Sent when a task is rejected
       TASK_REJECTED = Signal.new(:task_rejected,
-                                 providing_args: %i[message exc])
+                                 providing_args: [:message, :exc],)
 
       # Sent when an unknown task is received
       TASK_UNKNOWN = Signal.new(:task_unknown,
-                                providing_args: %i[message exc name id])
+                                providing_args: [:message, :exc, :name, :id],)
     end
 
     # Pre-defined signals for worker lifecycle events
@@ -197,7 +197,7 @@ module Rhubarb
 
       # Sent when the worker is ready to receive tasks
       WORKER_READY = Signal.new(:worker_ready,
-                                providing_args: %i[])
+                                providing_args: [],)
 
       # Sent when the worker is shutting down
       WORKER_SHUTDOWN = Signal.new(:worker_shutdown)
@@ -213,18 +213,18 @@ module Rhubarb
     module BeatSignals
       # Sent when the beat scheduler is initialized
       BEAT_INIT = Signal.new(:beat_init,
-                             providing_args: %i[])
+                             providing_args: [],)
 
       # Sent when the beat scheduler is embedded in a worker
       BEAT_EMBEDDED_INIT = Signal.new(:beat_embedded_init,
-                                      providing_args: %i[])
+                                      providing_args: [],)
     end
 
     # Pre-defined signals for application events
     module AppSignals
       # Sent after the app is configured
       SETUP_LOGGING = Signal.new(:setup_logging,
-                                 providing_args: %i[loglevel logfile format colorize])
+                                 providing_args: [:loglevel, :logfile, :format, :colorize],)
     end
   end
 end

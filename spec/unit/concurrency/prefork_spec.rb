@@ -23,9 +23,7 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   let(:app) do
     a = instance_double(Rhubarb::Application)
-    allow(a).to receive(:config).and_return({ worker_concurrency: 2 })
-    allow(a).to receive(:tasks).and_return(tasks)
-    allow(a).to receive(:backend).and_return(backend)
+    allow(a).to receive_messages(config: { worker_concurrency: 2 }, tasks: tasks, backend: backend)
     a
   end
 
@@ -52,10 +50,7 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   let(:controller) do
     c = instance_double(Rhubarb::Worker::Controller)
-    allow(c).to receive(:app).and_return(app)
-    allow(c).to receive(:state).and_return(state)
-    allow(c).to receive(:tracer).and_return(tracer)
-    allow(c).to receive(:consumer).and_return(consumer)
+    allow(c).to receive_messages(app: app, state: state, tracer: tracer, consumer: consumer)
     c
   end
 
@@ -88,7 +83,9 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#start" do
     after do
-      pool.stop(timeout: 5) rescue nil
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
     end
 
     it "spawns worker processes" do
@@ -125,7 +122,12 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#active_count" do
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "returns 0 when idle" do
       expect(pool.active_count).to eq(0)
@@ -134,7 +136,12 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#available_count" do
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "returns all workers when idle" do
       expect(pool.available_count).to eq(2)
@@ -143,7 +150,12 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#info" do
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "returns pool information" do
       info = pool.info
@@ -158,7 +170,12 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#grow" do
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "adds workers" do
       pool.grow(1)
@@ -168,7 +185,12 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
 
   describe "#shrink" do
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "removes available workers" do
       pool.shrink(1)
@@ -183,28 +205,32 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
         task_name: "my_app.add",
         args: [1, 2],
         kwargs: {},
-        app: app
+        app: app,
       )
       r
     end
 
     let(:delivery_info) do
       double("DeliveryInfo",
-        delivery_tag: "tag-123",
-        redelivered: false,
-        exchange: "celery",
-        routing_key: "celery"
-      )
+             delivery_tag: "tag-123",
+             redelivered: false,
+             exchange: "celery",
+             routing_key: "celery",)
     end
 
     before { pool.start }
-    after { pool.stop(timeout: 5) rescue nil }
+
+    after do
+      pool.stop(timeout: 5)
+    rescue StandardError
+      nil
+    end
 
     it "raises error when pool is not running" do
       pool.stop(timeout: 5)
-      expect {
+      expect do
         pool.apply(request, delivery_info)
-      }.to raise_error(Rhubarb::WorkerShutdownError)
+      end.to raise_error(Rhubarb::WorkerShutdownError)
     end
 
     it "returns task_id" do
@@ -222,11 +248,11 @@ RSpec.describe Rhubarb::Concurrency::Prefork do
   describe "Worker struct" do
     let(:worker) do
       described_class::Worker.new(
-        pid: 12345,
+        pid: 12_345,
         read_pipe: nil,
         write_pipe: nil,
         busy: false,
-        task_count: 0
+        task_count: 0,
       )
     end
 

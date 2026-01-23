@@ -29,9 +29,9 @@ module Rhubarb
       RANGES = {
         minute: 0..59,
         hour: 0..23,
-        day_of_week: 0..6,      # 0 = Sunday (or 7)
+        day_of_week: 0..6, # 0 = Sunday (or 7)
         day_of_month: 1..31,
-        month_of_year: 1..12
+        month_of_year: 1..12,
       }.freeze
 
       # Day name mappings
@@ -42,7 +42,7 @@ module Rhubarb
         "wed" => 3, "wednesday" => 3,
         "thu" => 4, "thursday" => 4,
         "fri" => 5, "friday" => 5,
-        "sat" => 6, "saturday" => 6
+        "sat" => 6, "saturday" => 6,
       }.freeze
 
       # Month name mappings
@@ -58,7 +58,7 @@ module Rhubarb
         "sep" => 9, "september" => 9,
         "oct" => 10, "october" => 10,
         "nov" => 11, "november" => 11,
-        "dec" => 12, "december" => 12
+        "dec" => 12, "december" => 12,
       }.freeze
 
       attr_reader :minute, :hour, :day_of_week, :day_of_month, :month_of_year
@@ -141,7 +141,7 @@ module Rhubarb
         parts << "day_of_week=#{format_field(@day_of_week, :day_of_week)}"
         parts << "day_of_month=#{format_field(@day_of_month, :day_of_month)}"
         parts << "month_of_year=#{format_field(@month_of_year, :month_of_year)}"
-        "<Crontab: #{parts.join(', ')}>"
+        "<Crontab: #{parts.join(", ")}>"
       end
 
       # Convert to hash representation.
@@ -154,7 +154,7 @@ module Rhubarb
           hour: format_field(@hour, :hour),
           day_of_week: format_field(@day_of_week, :day_of_week),
           day_of_month: format_field(@day_of_month, :day_of_month),
-          month_of_year: format_field(@month_of_year, :month_of_year)
+          month_of_year: format_field(@month_of_year, :month_of_year),
         }
       end
 
@@ -169,7 +169,7 @@ module Rhubarb
           hour: hash[:hour] || "*",
           day_of_week: hash[:day_of_week] || "*",
           day_of_month: hash[:day_of_month] || "*",
-          month_of_year: hash[:month_of_year] || "*"
+          month_of_year: hash[:month_of_year] || "*",
         )
       end
 
@@ -254,13 +254,9 @@ module Rhubarb
         end
 
         # Handle named values (mon, jan, etc.)
-        if field == :day_of_week && DAY_NAMES.key?(value.downcase)
-          return Set.new([DAY_NAMES[value.downcase]])
-        end
+        return Set.new([DAY_NAMES[value.downcase]]) if field == :day_of_week && DAY_NAMES.key?(value.downcase)
 
-        if field == :month_of_year && MONTH_NAMES.key?(value.downcase)
-          return Set.new([MONTH_NAMES[value.downcase]])
-        end
+        return Set.new([MONTH_NAMES[value.downcase]]) if field == :month_of_year && MONTH_NAMES.key?(value.downcase)
 
         # Single numeric value
         num = value.to_i
@@ -290,13 +286,9 @@ module Rhubarb
       def parse_single_value(value, field)
         value = value.strip
 
-        if field == :day_of_week && DAY_NAMES.key?(value.downcase)
-          return DAY_NAMES[value.downcase]
-        end
+        return DAY_NAMES[value.downcase] if field == :day_of_week && DAY_NAMES.key?(value.downcase)
 
-        if field == :month_of_year && MONTH_NAMES.key?(value.downcase)
-          return MONTH_NAMES[value.downcase]
-        end
+        return MONTH_NAMES[value.downcase] if field == :month_of_year && MONTH_NAMES.key?(value.downcase)
 
         value.to_i
       end

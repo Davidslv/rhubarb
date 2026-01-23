@@ -4,7 +4,7 @@ RSpec.describe Rhubarb::Signals::Signal do
   describe "#connect" do
     it "connects a receiver" do
       signal = described_class.new(:test)
-      receiver = ->(sender, **kwargs) { kwargs[:value] }
+      receiver = ->(_sender, **kwargs) { kwargs[:value] }
 
       signal.connect(receiver)
 
@@ -15,7 +15,7 @@ RSpec.describe Rhubarb::Signals::Signal do
       signal = described_class.new(:test)
       received = nil
 
-      signal.connect { |sender, **kwargs| received = kwargs[:value] }
+      signal.connect { |_sender, **kwargs| received = kwargs[:value] }
       signal.send(self, value: 42)
 
       expect(received).to eq(42)
@@ -70,7 +70,7 @@ RSpec.describe Rhubarb::Signals::Signal do
 
       responses = signal.send(self)
 
-      expect(responses.map(&:last)).to eq(%w[result1 result2])
+      expect(responses.map(&:last)).to eq(["result1", "result2"])
     end
 
     it "captures exceptions in responses" do

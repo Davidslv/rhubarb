@@ -24,7 +24,7 @@ module Rhubarb
       attr_reader :app, :scheduler, :state
 
       # Service states
-      STATES = %i[stopped starting running stopping].freeze
+      STATES = [:stopped, :starting, :running, :stopping].freeze
 
       # Create a new BeatService.
       #
@@ -37,7 +37,7 @@ module Rhubarb
         @scheduler = scheduler || Scheduler.new(
           app: @app,
           schedule_file: schedule_file,
-          max_interval: max_interval || Scheduler::DEFAULT_MAX_INTERVAL
+          max_interval: max_interval || Scheduler::DEFAULT_MAX_INTERVAL,
         )
         @state = :stopped
         @should_stop = false
@@ -107,9 +107,7 @@ module Rhubarb
 
         if wait
           deadline = Time.now + timeout
-          until stopped? || Time.now > deadline
-            sleep 0.1
-          end
+          sleep 0.1 until stopped? || Time.now > deadline
         end
 
         stopped?
@@ -122,9 +120,7 @@ module Rhubarb
         result = @scheduler.tick
         @tick_count += 1
 
-        if result[:dispatched].any?
-          Rhubarb.logger&.debug("Beat: Dispatched #{result[:dispatched].size} tasks")
-        end
+        Rhubarb.logger&.debug("Beat: Dispatched #{result[:dispatched].size} tasks") if result[:dispatched].any?
 
         result
       end
@@ -161,7 +157,7 @@ module Rhubarb
       def stats
         @scheduler.stats.merge(
           state: @state,
-          tick_count: @tick_count
+          tick_count: @tick_count,
         )
       end
 
@@ -215,7 +211,7 @@ module Rhubarb
 
       # Setup signal handlers for graceful shutdown.
       def setup_signal_handlers
-        %w[INT TERM].each do |signal|
+        ["INT", "TERM"].each do |signal|
           trap(signal) do
             Thread.new { stop(wait: false) }
           end

@@ -3,14 +3,12 @@
 RSpec.describe Rhubarb::Worker::Control do
   let(:app) do
     instance_double(Rhubarb::Application).tap do |a|
-      allow(a).to receive(:tasks).and_return({})
-      allow(a).to receive(:config).and_return(double(to_h: {}))
+      allow(a).to receive_messages(tasks: {}, config: double(to_h: {}))
     end
   end
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
   end
 
   describe "#initialize" do
@@ -55,7 +53,7 @@ RSpec.describe Rhubarb::Worker::Control do
   describe "#revoke" do
     it "revokes a task" do
       control = described_class.new(app: app)
-      result = control.revoke("task-123", terminate: true)
+      control.revoke("task-123", terminate: true)
       expect(Rhubarb::Worker.revocation.revoked?("task-123")).to be true
     end
   end
@@ -64,18 +62,15 @@ end
 RSpec.describe Rhubarb::Worker::Inspector do
   let(:app) do
     instance_double(Rhubarb::Application).tap do |a|
-      allow(a).to receive(:tasks).and_return({ "my_task" => double })
-      allow(a).to receive(:config).and_return(double(to_h: { key: "value" }))
+      allow(a).to receive_messages(tasks: { "my_task" => double }, config: double(to_h: { key: "value" }))
     end
   end
+  let(:inspector) { described_class.new(app: app) }
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
     Rhubarb::Worker.revocation.clear
   end
-
-  let(:inspector) { described_class.new(app: app) }
 
   describe "#ping" do
     it "returns pong response" do
@@ -118,14 +113,12 @@ RSpec.describe Rhubarb::Worker::Broadcast do
   let(:app) do
     instance_double(Rhubarb::Application)
   end
+  let(:broadcast) { described_class.new(app: app) }
 
   before do
-    allow(Rhubarb).to receive(:app).and_return(app)
-    allow(Rhubarb).to receive(:logger).and_return(nil)
+    allow(Rhubarb).to receive_messages(app: app, logger: nil)
     Rhubarb::Worker.revocation.clear
   end
-
-  let(:broadcast) { described_class.new(app: app) }
 
   describe "#ping" do
     it "sends ping command" do
