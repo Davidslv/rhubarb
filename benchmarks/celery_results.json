@@ -1,0 +1,142 @@
+{
+  "serialization": [
+    {
+      "name": "json_small",
+      "iterations": 10000,
+      "time": 0.07997904200000001,
+      "ops_per_sec": 125032.76
+    },
+    {
+      "name": "json_medium",
+      "iterations": 10000,
+      "time": 0.10987724999999998,
+      "ops_per_sec": 91010.65
+    },
+    {
+      "name": "json_large",
+      "iterations": 10000,
+      "time": 1.438659375,
+      "ops_per_sec": 6950.92
+    },
+    {
+      "name": "msgpack_small",
+      "iterations": 10000,
+      "time": 0.013755041000000023,
+      "ops_per_sec": 727006.19
+    },
+    {
+      "name": "msgpack_medium",
+      "iterations": 10000,
+      "time": 0.026705957999999974,
+      "ops_per_sec": 374448.28
+    },
+    {
+      "name": "msgpack_large",
+      "iterations": 10000,
+      "time": 0.5096931250000001,
+      "ops_per_sec": 19619.65
+    }
+  ],
+  "collections": [
+    {
+      "name": "lru_cache_write",
+      "iterations": 100000,
+      "time": 0.046061417000000215,
+      "ops_per_sec": 2171014.41
+    },
+    {
+      "name": "lru_cache_read_hit",
+      "iterations": 100000,
+      "time": 0.03820962500000036,
+      "ops_per_sec": 2617141.62
+    },
+    {
+      "name": "lru_cache_read_miss",
+      "iterations": 100000,
+      "time": 0.02580633400000032,
+      "ops_per_sec": 3875017.66
+    },
+    {
+      "name": "limited_set_add",
+      "iterations": 100000,
+      "time": 0.14972758399999986,
+      "ops_per_sec": 667879.61
+    },
+    {
+      "name": "limited_set_contains",
+      "iterations": 100000,
+      "time": 0.02414416599999969,
+      "ops_per_sec": 4141787.3
+    }
+  ],
+  "canvas": [
+    {
+      "name": "signature_new",
+      "iterations": 50000,
+      "time": 0.060616667000000124,
+      "ops_per_sec": 824855.65
+    },
+    {
+      "name": "signature_clone",
+      "iterations": 50000,
+      "time": 0.1591141669999998,
+      "ops_per_sec": 314239.77
+    },
+    {
+      "name": "chain_new",
+      "iterations": 10000,
+      "time": 0.324994958,
+      "ops_per_sec": 30769.71
+    },
+    {
+      "name": "group_new",
+      "iterations": 10000,
+      "time": 0.08507179199999992,
+      "ops_per_sec": 117547.78
+    }
+  ],
+  "worker_state": [
+    {
+      "name": "revoked_set_add",
+      "iterations": 50000,
+      "time": 0.035616042000000014,
+      "ops_per_sec": 1403861.78
+    },
+    {
+      "name": "revoked_set_contains",
+      "iterations": 50000,
+      "time": 0.012882124999999967,
+      "ops_per_sec": 3881347.22
+    }
+  ],
+  "graph": [
+    {
+      "name": "build_and_sort",
+      "iterations": 1000,
+      "time": 0.0331521669999999,
+      "ops_per_sec": 30163.94
+    }
+  ],
+  "schedules": [
+    {
+      "name": "crontab_is_due",
+      "iterations": 10000,
+      "time": 0.24486512500000002,
+      "ops_per_sec": 40838.81
+    },
+    {
+      "name": "interval_is_due",
+      "iterations": 10000,
+      "time": 0.15308933300000005,
+      "ops_per_sec": 65321.34
+    }
+  ],
+  "signals": [
+    {
+      "name": "dispatch_5_receivers",
+      "iterations": 50000,
+      "time": 0.06907554200000021,
+      "ops_per_sec": 723845.21
+    }
+  ]
+}
