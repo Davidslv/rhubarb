@@ -29,6 +29,51 @@ This report presents comprehensive benchmarks for Rhubarb's core components. The
 
 Serialization is critical for task message encoding/decoding between producers and workers.
 
+#### Implementation Details
+
+Rhubarb uses **Ruby's native JSON library** (`JSON.generate`/`JSON.parse`), which has been significantly optimized in Ruby 3.4. The serialization module provides additional type handling for Ruby-specific types:
+
+```ruby
+# lib/rhubarb/utils/serialization.rb
+module JsonSerializer
+  def encode(data)
+    JSON.generate(serialize_value(data))
+  end
+
+  def serialize_value(value)
+    case value
+    when Hash
+      value.transform_keys(&:to_s).transform_values { |v| serialize_value(v) }
+    when Symbol
+      { "__symbol__" => value.to_s }
+    when Time
+      { "__time__" => value.iso8601(6) }
+    when Date
+      { "__date__" => value.iso8601 }
+    when Exception
+      serialize_exception(value)
+    else
+      value
+    end
+  end
+end
+```
+
+**Key design decisions:**
+
+| Feature | Implementation | Trade-off |
+|---------|----------------|-----------|
+| JSON library | Ruby 3.4 native `JSON` | Faster than Oj for most payloads in Ruby 3.4+ |
+| Symbol preservation | Wrapped as `{"__symbol__": "name"}` | Enables round-trip Symbol serialization |
+| Time handling | ISO8601 with microseconds | Cross-language compatible timestamps |
+| Hash keys | Converted to strings via `transform_keys` | JSON spec compliance |
+
+**Performance implications:**
+
+- Small/medium payloads benefit from Ruby 3.4's optimized JSON
+- Large payloads incur overhead from recursive `serialize_value` traversal
+- The type transformation enables Ruby-specific types to survive round-trips
+
 #### JSON Serialization
 
 | Payload Size | Throughput | Latency (avg) |
@@ -38,6 +83,21 @@ Serialization is critical for task message encoding/decoding between producers a
 | Large (14,795 bytes) | 4,871 ops/sec | 205 μs |
 
 #### MessagePack Serialization
+
+MessagePack uses the `msgpack` gem with direct pack/unpack (no type transformation layer):
+
+```ruby
+# lib/rhubarb/utils/serialization.rb
+module MsgpackSerializer
+  def encode(data)
+    MessagePack.pack(data)
+  end
+
+  def decode(payload)
+    MessagePack.unpack(payload)
+  end
+end
+```
 
 | Payload Size | Throughput | Latency (avg) |
 |-------------|------------|---------------|
@@ -54,10 +114,11 @@ Serialization is critical for task message encoding/decoding between producers a
 | Large | 14,795 bytes | 13,382 bytes | 10% smaller |
 
 **Analysis:**
-- JSON is faster for small payloads due to lower overhead
-- MessagePack is 2-4x faster for medium/large payloads
+- Ruby 3.4's native JSON is highly optimized for small/medium payloads
+- Large payload overhead comes from recursive `serialize_value` type transformation
+- MessagePack is 2-4x faster for large payloads (no type transformation layer)
 - MessagePack provides 10-33% size reduction
-- **Recommendation:** Use MessagePack for high-throughput scenarios with larger payloads
+- **Recommendation:** Use JSON for typical task payloads (<1KB); MessagePack for large data
 
 ---
 
