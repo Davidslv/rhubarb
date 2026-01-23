@@ -1,0 +1,180 @@
+{
+  "serialization": [
+    {
+      "name": "json_small",
+      "iterations": 10000,
+      "time": 0.025408999994397163,
+      "ops_per_sec": 393561.34
+    },
+    {
+      "name": "json_medium",
+      "iterations": 10000,
+      "time": 0.09458600007928908,
+      "ops_per_sec": 105723.89
+    },
+    {
+      "name": "json_large",
+      "iterations": 10000,
+      "time": 2.052905000047758,
+      "ops_per_sec": 4871.15
+    },
+    {
+      "name": "msgpack_small",
+      "iterations": 10000,
+      "time": 0.02754599996842444,
+      "ops_per_sec": 363029.12
+    },
+    {
+      "name": "msgpack_medium",
+      "iterations": 10000,
+      "time": 0.03840800002217293,
+      "ops_per_sec": 260362.42
+    },
+    {
+      "name": "msgpack_large",
+      "iterations": 10000,
+      "time": 0.5358909999486059,
+      "ops_per_sec": 18660.51
+    }
+  ],
+  "collections": [
+    {
+      "name": "lru_cache_write",
+      "iterations": 100000,
+      "time": 0.04267200001049787,
+      "ops_per_sec": 2343457.07
+    },
+    {
+      "name": "lru_cache_read_hit",
+      "iterations": 100000,
+      "time": 0.03911599994171411,
+      "ops_per_sec": 2556498.62
+    },
+    {
+      "name": "lru_cache_read_miss",
+      "iterations": 100000,
+      "time": 0.03211399994324893,
+      "ops_per_sec": 3113906.71
+    },
+    {
+      "name": "limited_set_add",
+      "iterations": 100000,
+      "time": 7.008348000003025,
+      "ops_per_sec": 14268.7
+    },
+    {
+      "name": "limited_set_include",
+      "iterations": 100000,
+      "time": 0.02644799998961389,
+      "ops_per_sec": 3781004.24
+    }
+  ],
+  "rate_limiter": [
+    {
+      "name": "token_bucket_high",
+      "iterations": 100000,
+      "time": 0.03941399999894202,
+      "ops_per_sec": 2537169.53
+    },
+    {
+      "name": "creation",
+      "iterations": 40000,
+      "time": 0.04488699999637902,
+      "ops_per_sec": 891126.61
+    }
+  ],
+  "canvas": [
+    {
+      "name": "signature_new",
+      "iterations": 50000,
+      "time": 0.12296900001820177,
+      "ops_per_sec": 406606.54
+    },
+    {
+      "name": "signature_clone",
+      "iterations": 50000,
+      "time": 0.23256599996238947,
+      "ops_per_sec": 214992.73
+    },
+    {
+      "name": "signature_roundtrip",
+      "iterations": 50000,
+      "time": 0.15751900000032037,
+      "ops_per_sec": 317422.03
+    },
+    {
+      "name": "chain_new",
+      "iterations": 10000,
+      "time": 0.0963429999537766,
+      "ops_per_sec": 103795.81
+    },
+    {
+      "name": "group_new",
+      "iterations": 10000,
+      "time": 0.15785299998242408,
+      "ops_per_sec": 63350.08
+    }
+  ],
+  "worker_state": [
+    {
+      "name": "revoked_set_add",
+      "iterations": 50000,
+      "time": 77.67165699996985,
+      "ops_per_sec": 643.74
+    },
+    {
+      "name": "revoked_set_include",
+      "iterations": 50000,
+      "time": 0.025044000009074807,
+      "ops_per_sec": 1996486.18
+    },
+    {
+      "name": "request_set_add",
+      "iterations": 50000,
+      "time": 0.016436000005342066,
+      "ops_per_sec": 3042102.7
+    },
+    {
+      "name": "request_set_lookup",
+      "iterations": 50000,
+      "time": 0.014044999959878623,
+      "ops_per_sec": 3559985.77
+    }
+  ],
+  "graph": [
+    {
+      "name": "build_and_sort",
+      "iterations": 1000,
+      "time": 0.01484699989669025,
+      "ops_per_sec": 67353.67
+    }
+  ],
+  "schedules": [
+    {
+      "name": "crontab_is_due",
+      "iterations": 10000,
+      "time": 0.001703999936580658,
+      "ops_per_sec": 5868544.82
+    },
+    {
+      "name": "crontab_remaining",
+      "iterations": 10000,
+      "time": 1.9504729999462143,
+      "ops_per_sec": 5126.96
+    },
+    {
+      "name": "interval_is_due",
+      "iterations": 10000,
+      "time": 0.0022449999814853072,
+      "ops_per_sec": 4454343.02
+    }
+  ],
+  "signals": [
+    {
+      "name": "dispatch_5_receivers",
+      "iterations": 50000,
+      "time": 0.05960500007495284,
+      "ops_per_sec": 838855.8
+    }
+  ]
+}
