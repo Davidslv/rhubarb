@@ -30,7 +30,7 @@ Gem::Specification.new do |spec|
 
   # Core dependencies
   spec.add_dependency 'base64' # Required for Ruby 3.4+
-  spec.add_dependency 'bunny', '~> 2.20'
+  spec.add_dependency 'bunny', '>= 2.20', '< 4.0'
   spec.add_dependency 'concurrent-ruby', '~> 1.2'
   spec.add_dependency 'connection_pool', '~> 2.3'
   spec.add_dependency 'msgpack', '~> 1.6'
